@@ -5,6 +5,7 @@ struct CopyCatSSDApp: App {
     @StateObject private var drive = DriveFolder()
     @StateObject private var engine = BackupEngine()
     @StateObject private var library = LibraryStore()
+    @StateObject private var accounts = AccountStore()
 
     var body: some Scene {
         WindowGroup {
@@ -12,6 +13,7 @@ struct CopyCatSSDApp: App {
                 .environmentObject(drive)
                 .environmentObject(engine)
                 .environmentObject(library)
+                .environmentObject(accounts)
         }
     }
 }
@@ -20,6 +22,7 @@ struct RootView: View {
     @EnvironmentObject private var drive: DriveFolder
     @EnvironmentObject private var engine: BackupEngine
     @EnvironmentObject private var library: LibraryStore
+    @EnvironmentObject private var accounts: AccountStore
     @Environment(\.scenePhase) private var scenePhase
     @State private var tab = ProcessInfo.processInfo.arguments.contains("-albumTab") ? 1 : 0
 
@@ -43,19 +46,32 @@ struct RootView: View {
             if was != drive.isAvailable { driveChanged() }
         }
         .onChange(of: scenePhase) { _, phase in
+            // Leaving the app locks every album again.
+            if phase == .background { accounts.lockAll() }
+            if phase == .active { accounts.refreshBiometry() }
             if phase == .active, engine.phase == .idle {
                 drive.refresh()
                 driveChanged()
             }
         }
         .onChange(of: engine.phase) { _, phase in
-            if phase == .idle { Task { await library.reload(root: drive.availableURL) } }
+            if phase == .idle { Task { await library.reload(root: accounts.viewingFolder) } }
         }
-        .task { driveChanged() }
+        .onChange(of: accounts.viewingFolder) { _, folder in
+            Task { await library.reload(root: folder) }
+        }
+        .onChange(of: accounts.myFolder) { _, folder in
+            engine.refreshCounts(root: folder)
+        }
+        .task {
+            accounts.refreshBiometry()
+            driveChanged()
+        }
     }
 
     private func driveChanged() {
-        engine.refreshCounts(root: drive.availableURL)
-        Task { await library.reload(root: drive.availableURL) }
+        accounts.load(root: drive.availableURL)
+        engine.refreshCounts(root: accounts.myFolder)
+        Task { await library.reload(root: accounts.viewingFolder) }
     }
 }

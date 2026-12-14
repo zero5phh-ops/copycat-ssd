@@ -46,7 +46,7 @@ struct ViewerView: View {
         .fullScreenCover(isPresented: $adjusting) {
             AdjustView(item: item) { saved in
                 toast = "✅ 已另存 \(saved)"
-                Task { await library.reload(root: drive.availableURL) }
+                Task { await library.reload(root: library.root) }
             }
         }
         .sheet(item: $share) { ShareSheet(urls: $0.urls).presentationDetents([.medium, .large]) }
@@ -164,7 +164,7 @@ struct ViewerView: View {
         do {
             try await FileActions.duplicate(item)
             toast = "✅ 已复制一份"
-            await library.reload(root: drive.availableURL)
+            await library.reload(root: library.root)
         } catch {
             toast = "❌ " + error.localizedDescription
         }

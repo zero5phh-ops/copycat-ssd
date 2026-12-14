@@ -53,3 +53,13 @@ Design mockups: `design/` (FigCraft file + `build.sh` that regenerates it).
 ## License
 
 MIT
+
+## Accounts (several phones, one SSD)
+
+- Each person has a folder `Accounts/<name>/` (Photos, Contacts, Calendar and its own backup record).
+  The list of accounts with salted PBKDF2 password hashes is in `.ssd-backup/accounts.json` on the drive.
+- Each phone remembers which account is "this phone's"; backups go only there.
+- The album opens with Face ID (on the phone that owns the account) or the account password (on any phone),
+  and locks again whenever the app goes to the background. From there you can restore photos into that phone's Photos.
+- The password only locks the app. Files stay ordinary files, so a computer can open them, and a forgotten password never loses photos.
+- Backups made before accounts existed are moved (not copied, not deleted) into the first account created.

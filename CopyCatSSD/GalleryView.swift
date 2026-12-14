@@ -6,6 +6,8 @@ struct GalleryView: View {
 
     @EnvironmentObject private var drive: DriveFolder
     @EnvironmentObject private var library: LibraryStore
+    @EnvironmentObject private var accounts: AccountStore
+    @State private var showSetup = false
     @State private var filter = Filter.all
     @State private var selecting = false
     @State private var selected = Set<String>()
@@ -53,6 +55,13 @@ struct GalleryView: View {
                 header
                 if drive.availableURL == nil {
                     emptyState(icon: "externaldrive", text: drive.hasChosenFolder ? "插上 SSD 就能看到备份的照片" : "先到「备份」选择 SSD 上的资料夹")
+                } else if accounts.accounts.isEmpty {
+                    emptyState(icon: "person.crop.circle.badge.plus", text: "SSD 上还没有账号。新建一个，每个人的照片分开放。")
+                    Button("新建账号") { showSetup = true }
+                        .buttonStyle(PillButtonStyle())
+                        .padding(.horizontal, 40)
+                } else if accounts.viewingFolder == nil, let account = accounts.viewing {
+                    LockView(account: account)
                 } else if library.loading && library.groups.isEmpty {
                     ProgressView("正在读取 SSD…").padding(.top, 80)
                 } else if visibleGroups.isEmpty {
@@ -102,7 +111,7 @@ struct GalleryView: View {
                 }
             }
             .background(Theme.bg)
-            .refreshable { await library.reload(root: drive.availableURL) }
+            .refreshable { await library.reload(root: library.root) }
             .toolbar(.hidden, for: .navigationBar)
             .overlay(alignment: .bottom) { if selecting { actionBar } }
             .overlay { if let busy { BusyOverlay(text: busy) } }
@@ -110,6 +119,11 @@ struct GalleryView: View {
         }
         .fullScreenCover(item: $viewer) { target in
             ViewerView(items: target.items, index: target.index)
+        }
+        .sheet(isPresented: $showSetup) { AccountSetupView(startCreating: accounts.accounts.isEmpty) }
+        .onChange(of: accounts.viewingID) { _, _ in
+            selecting = false
+            selected.removeAll()
         }
         .sheet(item: $shareURLs) { bundle in
             ShareSheet(urls: bundle.urls).presentationDetents([.medium, .large])
@@ -124,7 +138,7 @@ struct GalleryView: View {
                 Text(selecting ? "已选 \(selected.count) 项" : "相簿")
                     .font(.system(size: selecting ? 28 : 32, weight: .bold))
                 Spacer()
-                if drive.availableURL != nil && library.total > 0 {
+                if accounts.viewingFolder != nil && library.total > 0 {
                     Button(selecting ? "取消" : "选择") {
                         selecting.toggle()
                         selected.removeAll()
@@ -134,13 +148,21 @@ struct GalleryView: View {
                 }
             }
             if !selecting {
-                Text(drive.availableURL == nil ? "SSD 没插上" : "\(drive.volumeName ?? drive.folderName ?? "SSD") · \(library.total) 项")
-                    .font(.footnote)
-                    .foregroundStyle(Theme.sub)
+                HStack {
+                    if !accounts.accounts.isEmpty && drive.availableURL != nil {
+                        AccountMenu(showSetup: $showSetup)
+                    }
+                    Spacer()
+                    Text(drive.availableURL == nil ? "SSD 没插上" : accounts.accounts.isEmpty ? "" : accounts.viewingFolder == nil ? "已锁上" : "\(library.total) 项")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.sub)
+                }
+                if accounts.viewingFolder != nil {
                 Picker("", selection: $filter) {
                     ForEach(Filter.allCases, id: \.self) { Text($0.rawValue) }
                 }
                 .pickerStyle(.segmented)
+                }
             } else {
                 Text("点一下选，再点一下取消").font(.footnote).foregroundStyle(Theme.sub)
             }
@@ -233,7 +255,7 @@ struct GalleryView: View {
         toast = ok == items.count ? "✅ 已复制 \(ok) 项" : "复制了 \(ok) / \(items.count) 项"
         selecting = false
         selected.removeAll()
-        await library.reload(root: drive.availableURL)
+        await library.reload(root: library.root)
     }
 
     private func shareSelected() async {

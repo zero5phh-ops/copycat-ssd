@@ -6,6 +6,8 @@ struct BackupView: View {
     @EnvironmentObject private var drive: DriveFolder
     @EnvironmentObject private var engine: BackupEngine
     @EnvironmentObject private var library: LibraryStore
+    @EnvironmentObject private var accounts: AccountStore
+    @State private var showSetup = false
     @State private var picking = false
     @State private var pickError: String?
     @State private var extrasBusy = false
@@ -40,15 +42,17 @@ struct BackupView: View {
         }
         .background(Theme.bg)
         .foregroundStyle(Theme.ink)
-        .onAppear { engine.refreshCounts(root: drive.availableURL) }
+        .onAppear { engine.refreshCounts(root: accounts.myFolder) }
+        .sheet(isPresented: $showSetup) { AccountSetupView() }
         .fileImporter(isPresented: $picking, allowedContentTypes: [.folder]) { result in
             switch result {
             case .success(let url):
                 do {
                     try drive.choose(url)
                     pickError = nil
-                    engine.refreshCounts(root: drive.availableURL)
-                    Task { await library.reload(root: drive.availableURL) }
+                    accounts.load(root: drive.availableURL)
+                    engine.refreshCounts(root: accounts.myFolder)
+                    Task { await library.reload(root: accounts.viewingFolder) }
                 } catch {
                     pickError = "记不住这个资料夹：\(error.localizedDescription)"
                 }
@@ -102,12 +106,37 @@ struct BackupView: View {
             if drive.isAvailable, let used = usedFraction {
                 ProgressTrack(value: used, height: 8)
             }
+            if drive.isAvailable { accountRow }
             Button(drive.hasChosenFolder ? "换一个资料夹" : "选择 SSD 上的资料夹") { picking = true }
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(Theme.orange)
                 .disabled(engine.phase != .idle)
             if let pickError {
                 Text(pickError).font(.footnote).foregroundStyle(.red)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var accountRow: some View {
+        Divider()
+        if let me = accounts.me {
+            HStack {
+                Image(systemName: "person.crop.circle.fill").foregroundStyle(Theme.orange)
+                Text("备份到「\(me.name)」的账号").font(.system(size: 14, weight: .medium))
+                Spacer()
+                Button("换账号") { showSetup = true }
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Theme.orange)
+                    .disabled(engine.phase != .idle)
+            }
+        } else {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(accounts.accounts.isEmpty ? "先建一个账号：SSD 可以给几台手机共用，每个人的照片分开放。"
+                                               : "这台手机还没选账号。")
+                    .font(.footnote).foregroundStyle(Theme.sub)
+                Button(accounts.accounts.isEmpty ? "新建账号" : "新建 / 登入账号") { showSetup = true }
+                    .buttonStyle(PillButtonStyle())
             }
         }
     }
@@ -130,7 +159,7 @@ struct BackupView: View {
         switch engine.photoAuth {
         case .notDetermined:
             Button("允许读取照片") {
-                Task { await engine.requestPhotoAccess(); engine.refreshCounts(root: drive.availableURL) }
+                Task { await engine.requestPhotoAccess(); engine.refreshCounts(root: accounts.myFolder) }
             }
             .buttonStyle(PillButtonStyle(filled: false))
         case .denied, .restricted:
@@ -197,13 +226,13 @@ struct BackupView: View {
 
     private var startButton: some View {
         Button {
-            if let url = drive.availableURL { engine.start(root: url) }
+            if let url = accounts.myFolder { engine.start(root: url) }
         } label: {
             Text("开始备份")
         }
         .buttonStyle(PillButtonStyle())
-        .disabled(drive.availableURL == nil || !engine.canUseLibrary)
-        .opacity(drive.availableURL == nil || !engine.canUseLibrary ? 0.45 : 1)
+        .disabled(accounts.myFolder == nil || !engine.canUseLibrary)
+        .opacity(accounts.myFolder == nil || !engine.canUseLibrary ? 0.45 : 1)
     }
 
     // MARK: Extras
@@ -218,12 +247,12 @@ struct BackupView: View {
                 Text(line).font(.footnote).foregroundStyle(Theme.sub)
             }
         }
-        .disabled(drive.availableURL == nil || engine.phase != .idle || extrasBusy)
+        .disabled(accounts.myFolder == nil || engine.phase != .idle || extrasBusy)
     }
 
     private func extraRow(_ icon: String, _ title: String, _ ext: String, job: @escaping (URL) async throws -> String) -> some View {
         Button {
-            guard let root = drive.availableURL else { return }
+            guard let root = accounts.myFolder else { return }
             extrasBusy = true
             Task {
                 do { extrasLines.append("✅ " + (try await job(root))) } catch { extrasLines.append("❌ " + error.localizedDescription) }
