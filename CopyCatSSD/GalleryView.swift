@@ -13,8 +13,39 @@ struct GalleryView: View {
     @State private var busy: String?
     @State private var toast: String?
     @State private var shareURLs: ShareBundle?
+    @AppStorage("gridColumns") private var columnCount = 3
+    @GestureState private var pinch: CGFloat = 1
+    @State private var anchorID: String?
+    @State private var levelHint: String?
 
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 3), count: 3)
+    /// Zoom levels, like the Photos app: pinch out = bigger, pinch in = more per row.
+    static let levels = [2, 3, 5, 7, 11]
+
+    private var spacing: CGFloat { columnCount >= 7 ? 1 : columnCount >= 5 ? 2 : 3 }
+    private var columns: [GridItem] { Array(repeating: GridItem(.flexible(), spacing: spacing), count: columnCount) }
+    private var thumbPixels: CGFloat { columnCount <= 2 ? 600 : columnCount <= 3 ? 320 : columnCount <= 5 ? 200 : 120 }
+
+    /// Live feedback while the fingers move; the real change happens on release.
+    private var previewScale: CGFloat { min(max(pinch, 0.8), 1.25) }
+
+    private var pinchGesture: some Gesture {
+        MagnifyGesture()
+            .updating($pinch) { value, state, _ in state = value.magnification }
+            .onEnded { value in changeLevel(by: value.magnification) }
+    }
+
+    private func changeLevel(by magnification: CGFloat) {
+        let now = Self.levels.firstIndex(of: columnCount) ?? 1
+        // One level per pinch, like the Photos app.
+        let step = magnification > 1.15 ? -1 : magnification < 0.87 ? 1 : 0
+        let next = min(max(now + step, 0), Self.levels.count - 1)
+        guard next != now else { return }
+        withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
+            columnCount = Self.levels[next]
+        }
+        levelHint = "\(columnCount) 列"
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+    }
 
     var body: some View {
         NavigationStack {
@@ -27,11 +58,13 @@ struct GalleryView: View {
                 } else if visibleGroups.isEmpty {
                     emptyState(icon: "photo.on.rectangle", text: "SSD 里还没有照片，先去「备份」备份一次")
                 } else {
-                    LazyVGrid(columns: columns, spacing: 3) {
+                    LazyVGrid(columns: columns, spacing: spacing) {
                         ForEach(visibleGroups) { group in
                             Section {
                                 ForEach(group.items) { item in
-                                    ThumbCell(item: item, selecting: selecting, selected: selected.contains(item.id))
+                                    ThumbCell(item: item, selecting: selecting, selected: selected.contains(item.id),
+                                              compact: columnCount >= 7, maxPixel: thumbPixels)
+                                        .id(item.id)
                                         .onTapGesture { tap(item) }
                                 }
                             } header: {
@@ -47,7 +80,25 @@ struct GalleryView: View {
                             }
                         }
                     }
+                    .scrollTargetLayout()
+                    .scaleEffect(previewScale, anchor: .top)
                     .padding(.bottom, selecting ? 150 : 20)
+                }
+            }
+            .scrollPosition(id: $anchorID, anchor: .top)
+            .simultaneousGesture(pinchGesture)
+            .overlay(alignment: .center) {
+                if let levelHint {
+                    Text(levelHint)
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 18).padding(.vertical, 10)
+                        .background(Capsule().fill(Color.black.opacity(0.6)))
+                        .transition(.opacity)
+                        .task(id: columnCount) {
+                            try? await Task.sleep(for: .seconds(0.8))
+                            withAnimation { self.levelHint = nil }
+                        }
                 }
             }
             .background(Theme.bg)
@@ -211,6 +262,8 @@ struct ThumbCell: View {
     let item: LibItem
     let selecting: Bool
     let selected: Bool
+    var compact = false
+    var maxPixel: CGFloat = 300
     @State private var image: UIImage?
     @State private var duration: String?
 
@@ -224,7 +277,7 @@ struct ThumbCell: View {
             }
             .clipped()
             .overlay(alignment: .bottomLeading) {
-                if item.isVideo {
+                if item.isVideo && !compact {
                     HStack(spacing: 3) {
                         Image(systemName: "play.fill").font(.system(size: 9))
                         Text(duration ?? "").font(.system(size: 11, weight: .semibold).monospacedDigit())
@@ -236,7 +289,9 @@ struct ThumbCell: View {
             }
             .overlay(alignment: .topLeading) {
                 Group {
-                    if item.liveURL != nil {
+                    if compact {
+                        EmptyView()
+                    } else if item.liveURL != nil {
                         Image(systemName: "livephoto").font(.system(size: 14, weight: .semibold)).foregroundStyle(.white).shadow(radius: 2)
                     } else if let tag = item.tag {
                         Text(tag == .adjusted ? "调色" : tag == .copy ? "副本" : "已编辑")
@@ -267,8 +322,9 @@ struct ThumbCell: View {
                 }
             }
             .contentShape(Rectangle())
-            .task(id: item.id) {
-                image = await Thumbs.shared.image(for: item, maxPixel: 300)
+            .task(id: "\(item.id)#\(Int(maxPixel))") {
+                // Keep the old (smaller) picture until the sharper one is ready.
+                if let sharper = await Thumbs.shared.image(for: item, maxPixel: maxPixel) { image = sharper }
                 if item.isVideo { duration = await Thumbs.duration(item.url) }
             }
     }

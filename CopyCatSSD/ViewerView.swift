@@ -18,6 +18,7 @@ struct ViewerView: View {
     @State private var share: ShareBundle?
     @State private var drag: CGSize = .zero
     @State private var showChrome = true
+    @State private var zoomed = false
 
     private var item: LibItem { items[index] }
 
@@ -26,8 +27,8 @@ struct ViewerView: View {
             Color.black.ignoresSafeArea()
             media
                 .offset(x: drag.width, y: max(0, drag.height))
-                .gesture(swipe)
-                .onTapGesture { withAnimation { showChrome.toggle() } }
+                // Zoomed in: one finger pans the photo instead of changing photo.
+                .gesture(swipe, including: zoomed ? .subviews : .all)
             if showChrome {
                 VStack(spacing: 0) {
                     topBar
@@ -57,10 +58,10 @@ struct ViewerView: View {
             VideoPlayer(player: player)
                 .onAppear { player.play() }
         } else if let image {
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFit()
-                .onLongPressGesture(minimumDuration: 0.3) { playLive() }
+            ZoomableImage(image: image, isZoomed: $zoomed,
+                          onTap: { withAnimation { showChrome.toggle() } },
+                          onLongPress: { playLive() })
+                .ignoresSafeArea()
         } else {
             ProgressView().tint(.white)
         }
@@ -130,6 +131,7 @@ struct ViewerView: View {
         player?.pause()
         player = nil
         playingLive = false
+        zoomed = false
         image = nil
         if item.isVideo {
             player = AVPlayer(url: item.url)
