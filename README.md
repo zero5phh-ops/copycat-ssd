@@ -11,6 +11,8 @@ Files app, on a Mac or on Windows, without this app.
 Free, no ads, no account, no tracking, nothing leaves your phone except to your own drive.
 免费、无广告、不用注册、不追踪；资料只会写进你自己的 SSD。
 
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-FFDD00?style=flat&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/lonnypang)
+
 ## Features
 
 - **Back up** photos & videos (originals, Live Photos, edited versions; iCloud originals are downloaded first),
@@ -54,6 +56,9 @@ Free, no ads, no account, no tracking, nothing leaves your phone except to your 
 
 Questions, bugs, ideas: [open an issue](https://github.com/zero5phh-ops/copycat-ssd/issues).
 Privacy: see [PRIVACY.md](PRIVACY.md) (short version: the app collects nothing).
+
+If CopyCat SSD saved your photos, you can [buy me a coffee ☕](https://buymeacoffee.com/lonnypang).
+觉得好用的话，可以[请我喝杯咖啡 ☕](https://buymeacoffee.com/lonnypang)。App 里永远不会有付费或广告。
 
 ## Build
 
