@@ -24,6 +24,7 @@ struct RootView: View {
     @EnvironmentObject private var library: LibraryStore
     @EnvironmentObject private var accounts: AccountStore
     @Environment(\.scenePhase) private var scenePhase
+    @State private var inboxToast: String?
     @State private var tab = ProcessInfo.processInfo.arguments.contains("-albumTab") ? 1 : 0
 
     private let poll = Timer.publish(every: 2, on: .main, in: .common).autoconnect()
@@ -39,6 +40,7 @@ struct RootView: View {
         }
         .tint(Theme.orange)
         .preferredColorScheme(.light)
+        .toast($inboxToast)
         .onReceive(poll) { _ in
             guard engine.phase == .idle else { return }
             let was = drive.isAvailable
@@ -71,6 +73,10 @@ struct RootView: View {
 
     private func driveChanged() {
         accounts.load(root: drive.availableURL)
+        if let root = drive.availableURL {
+            let moved = SharedInbox.flush(root: root, myFolder: accounts.me?.folder)
+            if moved > 0 { inboxToast = "已把分享的 \(moved) 条笔记存进 SSD" }
+        }
         engine.refreshCounts(root: accounts.myFolder)
         Task { await library.reload(root: accounts.viewingFolder) }
     }

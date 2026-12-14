@@ -242,6 +242,8 @@ struct BackupView: View {
             extraRow("person.crop.circle", "导出联系人", ".vcf") { try await ExtrasExporter.exportContacts(to: $0) }
             Divider()
             extraRow("calendar", "导出日历", ".ics") { try await ExtrasExporter.exportCalendar(to: $0) }
+            Divider()
+            extraRow("checklist", "导出提醒事项", ".ics .csv") { try await ExtrasExporter.exportReminders(to: $0) }
             if extrasBusy { HStack { ProgressView(); Text("导出中…").font(.footnote) } }
             ForEach(Array(extrasLines.enumerated()), id: \.offset) { _, line in
                 Text(line).font(.footnote).foregroundStyle(Theme.sub)

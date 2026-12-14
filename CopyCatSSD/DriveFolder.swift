@@ -33,6 +33,7 @@ final class DriveFolder: ObservableObject {
         defer { if ok { picked.stopAccessingSecurityScopedResource() } }
         let data = try picked.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil)
         UserDefaults.standard.set(data, forKey: bookmarkKey)
+        SharedInbox.setDrive(bookmark: data)
         UserDefaults.standard.set(picked.lastPathComponent, forKey: folderKey)
         let vol = try? picked.resourceValues(forKeys: [.volumeNameKey]).volumeName
         UserDefaults.standard.set(vol, forKey: volumeKey)
@@ -78,6 +79,7 @@ final class DriveFolder: ObservableObject {
             if stale, let fresh = try? resolved.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil) {
                 UserDefaults.standard.set(fresh, forKey: bookmarkKey)
             }
+            SharedInbox.setDrive(bookmark: UserDefaults.standard.data(forKey: bookmarkKey))
             let vals = try? resolved.resourceValues(forKeys: [.volumeAvailableCapacityKey, .volumeTotalCapacityKey])
             freeBytes = vals?.volumeAvailableCapacity.map(Int64.init)
             totalBytes = vals?.volumeTotalCapacity.map(Int64.init)

@@ -67,6 +67,7 @@ final class AccountStore: ObservableObject {
             viewingID = myID ?? accounts.first?.id
         }
         legacyItems = accounts.isEmpty ? Self.countLegacy(root) : 0
+        SharedInbox.setAccount(folder: me?.folder, name: me?.name)
     }
 
     /// Backups made before accounts existed sit in <root>/Photos.
@@ -169,6 +170,7 @@ final class AccountStore: ObservableObject {
     func setMine(_ id: String) {
         myID = id
         UserDefaults.standard.set(id, forKey: myKey)
+        SharedInbox.setAccount(folder: me?.folder, name: me?.name)
     }
 
     func view(_ id: String) { viewingID = id }

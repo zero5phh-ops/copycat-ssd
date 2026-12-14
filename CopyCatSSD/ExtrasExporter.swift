@@ -20,7 +20,7 @@ enum ExtrasExporter {
     @MainActor
     static func exportContacts(to root: URL) async throws -> String {
         let granted = try await CNContactStore().requestAccess(for: .contacts)
-        guard granted else { throw SimpleError("没有联系人权限：到 设置 → SSD 备份 → 通讯录 打开") }
+        guard granted else { throw SimpleError("没有联系人权限：到 设置 → CopyCat SSD → 通讯录 打开") }
         let (data, count) = try await Task.detached(priority: .userInitiated) { () -> (Data, Int) in
             let store = CNContactStore()
             let request = CNContactFetchRequest(keysToFetch: [CNContactVCardSerialization.descriptorForRequiredKeys()])
@@ -39,7 +39,7 @@ enum ExtrasExporter {
     static func exportCalendar(to root: URL) async throws -> String {
         let store = EKEventStore()
         guard try await store.requestFullAccessToEvents() else {
-            throw SimpleError("没有日历权限：到 设置 → SSD 备份 → 日历 打开")
+            throw SimpleError("没有日历权限：到 设置 → CopyCat SSD → 日历 打开")
         }
         let cal = Calendar.current
         let now = Date()
@@ -64,6 +64,66 @@ enum ExtrasExporter {
         let name = "calendar-\(stamp()).ics"
         try Data(ics.utf8).write(to: dir.appendingPathComponent(name))
         return "日历事件 \(events.count) 个 → Calendar/\(name)"
+    }
+
+    /// All reminders (done and not done, every list) → .ics (VTODO) for apps + .csv for Excel.
+    @MainActor
+    static func exportReminders(to root: URL) async throws -> String {
+        let store = EKEventStore()
+        guard try await store.requestFullAccessToReminders() else {
+            throw SimpleError("没有提醒事项权限：到 设置 → CopyCat SSD → 提醒事项 打开")
+        }
+        let reminders: [EKReminder] = await withCheckedContinuation { cont in
+            store.fetchReminders(matching: store.predicateForReminders(in: nil)) { cont.resume(returning: $0 ?? []) }
+        }
+        let sorted = reminders.sorted {
+            let a = ($0.calendar?.title ?? "", $0.isCompleted ? 1 : 0, $0.creationDate ?? .distantPast)
+            let b = ($1.calendar?.title ?? "", $1.isCompleted ? 1 : 0, $1.creationDate ?? .distantPast)
+            return a < b
+        }
+        let dir = root.appendingPathComponent("Reminders", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let s = stamp()
+        try Data(ICSWriter.makeTodos(sorted).utf8).write(to: dir.appendingPathComponent("reminders-\(s).ics"))
+        try ReminderCSV.make(sorted).write(to: dir.appendingPathComponent("reminders-\(s).csv"))
+        let open = sorted.filter { !$0.isCompleted }.count
+        return "提醒事项 \(sorted.count) 个（未完成 \(open)）→ Reminders/reminders-\(s).ics + .csv"
+    }
+}
+
+/// Excel-friendly CSV (UTF-8 with BOM so Chinese shows correctly).
+enum ReminderCSV {
+    static func make(_ items: [EKReminder]) -> Data {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        func date(_ c: DateComponents?) -> String {
+            guard let c, let d = Calendar.current.date(from: c) else { return "" }
+            f.dateFormat = c.hour == nil ? "yyyy-MM-dd" : "yyyy-MM-dd HH:mm"
+            return f.string(from: d)
+        }
+        func plain(_ d: Date?) -> String {
+            guard let d else { return "" }
+            f.dateFormat = "yyyy-MM-dd HH:mm"
+            return f.string(from: d)
+        }
+        func cell(_ s: String) -> String { "\"" + s.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }
+        func priority(_ p: Int) -> String {
+            switch p {
+            case 1...4: return "高"
+            case 5: return "中"
+            case 6...9: return "低"
+            default: return ""
+            }
+        }
+        var rows = ["清单,标题,备注,到期,优先级,已完成,完成时间,建立时间,链接"]
+        for r in items {
+            rows.append([
+                r.calendar?.title ?? "", r.title ?? "", r.notes ?? "", date(r.dueDateComponents),
+                priority(r.priority), r.isCompleted ? "是" : "", plain(r.completionDate), plain(r.creationDate),
+                r.url?.absoluteString ?? "",
+            ].map(cell).joined(separator: ","))
+        }
+        return Data([0xEF, 0xBB, 0xBF]) + Data(rows.joined(separator: "\r\n").utf8)
     }
 }
 
@@ -92,6 +152,34 @@ enum ICSWriter {
             if let url = e.url { lines.append("URL:" + escape(url.absoluteString)) }
             if let calTitle = e.calendar?.title { lines.append("CATEGORIES:" + escape(calTitle)) }
             lines.append("END:VEVENT")
+        }
+        lines.append("END:VCALENDAR")
+        return lines.map(fold).joined(separator: "\r\n") + "\r\n"
+    }
+
+    static func makeTodos(_ items: [EKReminder]) -> String {
+        var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//CopyCat SSD//iOS//EN"]
+        let now = utc(Date())
+        for r in items {
+            lines.append("BEGIN:VTODO")
+            lines.append("UID:" + escape(r.calendarItemExternalIdentifier ?? r.calendarItemIdentifier))
+            lines.append("DTSTAMP:" + now)
+            if let c = r.creationDate { lines.append("CREATED:" + utc(c)) }
+            lines.append("SUMMARY:" + escape(r.title ?? ""))
+            if let n = r.notes, !n.isEmpty { lines.append("DESCRIPTION:" + escape(n)) }
+            if let c = r.dueDateComponents, let d = Calendar.current.date(from: c) {
+                lines.append(c.hour == nil ? "DUE;VALUE=DATE:" + day(d) : "DUE:" + utc(d))
+            }
+            if r.priority > 0 { lines.append("PRIORITY:\(r.priority)") }
+            if r.isCompleted {
+                lines.append("STATUS:COMPLETED")
+                if let d = r.completionDate { lines.append("COMPLETED:" + utc(d)) }
+            } else {
+                lines.append("STATUS:NEEDS-ACTION")
+            }
+            if let url = r.url { lines.append("URL:" + escape(url.absoluteString)) }
+            if let list = r.calendar?.title { lines.append("CATEGORIES:" + escape(list)) }
+            lines.append("END:VTODO")
         }
         lines.append("END:VCALENDAR")
         return lines.map(fold).joined(separator: "\r\n") + "\r\n"

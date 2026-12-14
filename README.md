@@ -63,3 +63,12 @@ MIT
   and locks again whenever the app goes to the background. From there you can restore photos into that phone's Photos.
 - The password only locks the app. Files stay ordinary files, so a computer can open them, and a forgotten password never loses photos.
 - Backups made before accounts existed are moved (not copied, not deleted) into the first account created.
+
+## Reminders and Notes
+
+- **Reminders**: 「导出提醒事项」 writes every list (done and not done) to `Accounts/<name>/Reminders/` as `.ics` (VTODO, opens in calendar/to-do apps) and `.csv` (opens in Excel; UTF-8 with BOM).
+- **Notes**: Apple gives apps no access to Notes, so there is no automatic backup. Instead, the share sheet has a
+  **CopyCat SSD** entry (extension `ShareToSSD`). Text only becomes `Notes/<date> <first line>.txt`; a note with
+  pictures or files becomes a folder holding `note.txt` and them. If the extension can't reach the SSD, the note waits
+  in the app group's Inbox and the app moves it onto the SSD the next time it opens with the drive plugged in.
+  App group: `group.com.lonnypang.ssdbackup`.
