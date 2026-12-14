@@ -259,6 +259,8 @@
 				DEVELOPMENT_TEAM = FTZXR3RBBB;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "CopyCat SSD";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = CopyCatSSD.entitlements;
 				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "把日历事件导出成 .ics 档存到你的 SSD。";
@@ -290,6 +292,8 @@
 				DEVELOPMENT_TEAM = FTZXR3RBBB;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "CopyCat SSD";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = CopyCatSSD.entitlements;
 				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "把日历事件导出成 .ics 档存到你的 SSD。";
