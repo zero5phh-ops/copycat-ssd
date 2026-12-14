@@ -119,6 +119,7 @@ struct GalleryView: View {
         }
         .fullScreenCover(item: $viewer) { target in
             ViewerView(items: target.items, index: target.index)
+                .preferredColorScheme(.dark)   // white status bar over the black viewer
         }
         .sheet(isPresented: $showSetup) { AccountSetupView(startCreating: accounts.accounts.isEmpty) }
         .onChange(of: accounts.viewingID) { _, _ in
