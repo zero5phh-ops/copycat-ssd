@@ -1,0 +1,298 @@
+import SwiftUI
+import UIKit
+
+struct GalleryView: View {
+    enum Filter: String, CaseIterable { case all = "全部", photos = "照片", videos = "视频" }
+
+    @EnvironmentObject private var drive: DriveFolder
+    @EnvironmentObject private var library: LibraryStore
+    @State private var filter = Filter.all
+    @State private var selecting = false
+    @State private var selected = Set<String>()
+    @State private var viewer: ViewerTarget?
+    @State private var busy: String?
+    @State private var toast: String?
+    @State private var shareURLs: ShareBundle?
+
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 3), count: 3)
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                header
+                if drive.availableURL == nil {
+                    emptyState(icon: "externaldrive", text: drive.hasChosenFolder ? "插上 SSD 就能看到备份的照片" : "先到「备份」选择 SSD 上的资料夹")
+                } else if library.loading && library.groups.isEmpty {
+                    ProgressView("正在读取 SSD…").padding(.top, 80)
+                } else if visibleGroups.isEmpty {
+                    emptyState(icon: "photo.on.rectangle", text: "SSD 里还没有照片，先去「备份」备份一次")
+                } else {
+                    LazyVGrid(columns: columns, spacing: 3) {
+                        ForEach(visibleGroups) { group in
+                            Section {
+                                ForEach(group.items) { item in
+                                    ThumbCell(item: item, selecting: selecting, selected: selected.contains(item.id))
+                                        .onTapGesture { tap(item) }
+                                }
+                            } header: {
+                                HStack(alignment: .firstTextBaseline) {
+                                    Text(group.title).font(.system(size: 17, weight: .bold))
+                                    Spacer()
+                                    Text("\(group.items.count) 项").font(.footnote).foregroundStyle(Theme.sub)
+                                }
+                                .foregroundStyle(Theme.ink)
+                                .padding(.horizontal, 20)
+                                .padding(.top, 18)
+                                .padding(.bottom, 6)
+                            }
+                        }
+                    }
+                    .padding(.bottom, selecting ? 150 : 20)
+                }
+            }
+            .background(Theme.bg)
+            .refreshable { await library.reload(root: drive.availableURL) }
+            .toolbar(.hidden, for: .navigationBar)
+            .overlay(alignment: .bottom) { if selecting { actionBar } }
+            .overlay { if let busy { BusyOverlay(text: busy) } }
+            .toast($toast)
+        }
+        .fullScreenCover(item: $viewer) { target in
+            ViewerView(items: target.items, index: target.index)
+        }
+        .sheet(item: $shareURLs) { bundle in
+            ShareSheet(urls: bundle.urls).presentationDetents([.medium, .large])
+        }
+    }
+
+    // MARK: Parts
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(selecting ? "已选 \(selected.count) 项" : "相簿")
+                    .font(.system(size: selecting ? 28 : 32, weight: .bold))
+                Spacer()
+                if drive.availableURL != nil && library.total > 0 {
+                    Button(selecting ? "取消" : "选择") {
+                        selecting.toggle()
+                        selected.removeAll()
+                    }
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Theme.orange)
+                }
+            }
+            if !selecting {
+                Text(drive.availableURL == nil ? "SSD 没插上" : "\(drive.volumeName ?? drive.folderName ?? "SSD") · \(library.total) 项")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.sub)
+                Picker("", selection: $filter) {
+                    ForEach(Filter.allCases, id: \.self) { Text($0.rawValue) }
+                }
+                .pickerStyle(.segmented)
+            } else {
+                Text("点一下选，再点一下取消").font(.footnote).foregroundStyle(Theme.sub)
+            }
+        }
+        .foregroundStyle(Theme.ink)
+        .padding(.horizontal, 20)
+        .padding(.top, 12)
+    }
+
+    private func emptyState(icon: String, text: String) -> some View {
+        VStack(spacing: 14) {
+            Image(systemName: icon).font(.system(size: 44)).foregroundStyle(Theme.sub.opacity(0.6))
+            Text(text).font(.subheadline).foregroundStyle(Theme.sub).multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 120)
+        .padding(.horizontal, 40)
+    }
+
+    private var actionBar: some View {
+        VStack(spacing: 14) {
+            Button { Task { await restoreSelected() } } label: {
+                Label("恢复到手机相簿", systemImage: "arrow.uturn.backward")
+            }
+            .buttonStyle(PillButtonStyle())
+            HStack {
+                Button("复制一份") { Task { await duplicateSelected() } }.frame(maxWidth: .infinity)
+                Button("分享") { Task { await shareSelected() } }.frame(maxWidth: .infinity)
+            }
+            .font(.system(size: 15, weight: .semibold))
+            .foregroundStyle(Theme.orange)
+        }
+        .disabled(selected.isEmpty || busy != nil)
+        .opacity(selected.isEmpty ? 0.5 : 1)
+        .padding(.horizontal, 16)
+        .padding(.top, 14)
+        .padding(.bottom, 12)
+        .background(.regularMaterial)
+    }
+
+    private var visibleGroups: [MonthGroup] {
+        switch filter {
+        case .all: return library.groups
+        case .photos, .videos:
+            let wantVideo = filter == .videos
+            return library.groups.compactMap { g in
+                let items = g.items.filter { $0.isVideo == wantVideo }
+                return items.isEmpty ? nil : MonthGroup(id: g.id, title: g.title, items: items)
+            }
+        }
+    }
+
+    private var selectedItems: [LibItem] {
+        library.groups.flatMap(\.items).filter { selected.contains($0.id) }
+    }
+
+    // MARK: Actions
+
+    private func tap(_ item: LibItem) {
+        if selecting {
+            if selected.contains(item.id) { selected.remove(item.id) } else { selected.insert(item.id) }
+            return
+        }
+        let flat = visibleGroups.flatMap(\.items)
+        viewer = ViewerTarget(items: flat, index: flat.firstIndex(of: item) ?? 0)
+    }
+
+    private func restoreSelected() async {
+        let items = selectedItems
+        busy = "恢复中 0 / \(items.count)"
+        do {
+            let n = try await FileActions.restore(items) { done in busy = "恢复中 \(done) / \(items.count)" }
+            toast = "✅ 已恢复 \(n) 项到手机相簿"
+            selecting = false
+            selected.removeAll()
+        } catch {
+            toast = "❌ " + error.localizedDescription
+        }
+        busy = nil
+    }
+
+    private func duplicateSelected() async {
+        let items = selectedItems
+        busy = "复制中…"
+        var ok = 0
+        for item in items {
+            if (try? await FileActions.duplicate(item)) != nil { ok += 1 }
+        }
+        busy = nil
+        toast = ok == items.count ? "✅ 已复制 \(ok) 项" : "复制了 \(ok) / \(items.count) 项"
+        selecting = false
+        selected.removeAll()
+        await library.reload(root: drive.availableURL)
+    }
+
+    private func shareSelected() async {
+        busy = "准备中…"
+        do {
+            shareURLs = ShareBundle(urls: try await FileActions.shareCopies(selectedItems))
+        } catch {
+            toast = "❌ " + error.localizedDescription
+        }
+        busy = nil
+    }
+}
+
+struct ViewerTarget: Identifiable {
+    let id = UUID()
+    let items: [LibItem]
+    let index: Int
+}
+
+struct ShareBundle: Identifiable {
+    let id = UUID()
+    let urls: [URL]
+}
+
+struct ThumbCell: View {
+    let item: LibItem
+    let selecting: Bool
+    let selected: Bool
+    @State private var image: UIImage?
+    @State private var duration: String?
+
+    var body: some View {
+        Color(hex: 0xE9E2DA)
+            .aspectRatio(1, contentMode: .fit)
+            .overlay {
+                if let image {
+                    Image(uiImage: image).resizable().scaledToFill()
+                }
+            }
+            .clipped()
+            .overlay(alignment: .bottomLeading) {
+                if item.isVideo {
+                    HStack(spacing: 3) {
+                        Image(systemName: "play.fill").font(.system(size: 9))
+                        Text(duration ?? "").font(.system(size: 11, weight: .semibold).monospacedDigit())
+                    }
+                    .foregroundStyle(.white)
+                    .shadow(radius: 2)
+                    .padding(6)
+                }
+            }
+            .overlay(alignment: .topLeading) {
+                Group {
+                    if item.liveURL != nil {
+                        Image(systemName: "livephoto").font(.system(size: 14, weight: .semibold)).foregroundStyle(.white).shadow(radius: 2)
+                    } else if let tag = item.tag {
+                        Text(tag == .adjusted ? "调色" : tag == .copy ? "副本" : "已编辑")
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 7).padding(.vertical, 3)
+                            .background(Capsule().fill(Color.black.opacity(0.35)))
+                    }
+                }
+                .padding(6)
+            }
+            .overlay {
+                if selecting && selected {
+                    Rectangle().strokeBorder(Theme.orange, lineWidth: 3)
+                }
+            }
+            .overlay(alignment: .topTrailing) {
+                if selecting {
+                    ZStack {
+                        Circle().fill(selected ? Theme.orange : Color.black.opacity(0.2))
+                        Circle().strokeBorder(.white, lineWidth: 1.8)
+                        if selected {
+                            Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(.white)
+                        }
+                    }
+                    .frame(width: 22, height: 22)
+                    .padding(6)
+                }
+            }
+            .contentShape(Rectangle())
+            .task(id: item.id) {
+                image = await Thumbs.shared.image(for: item, maxPixel: 300)
+                if item.isVideo { duration = await Thumbs.duration(item.url) }
+            }
+    }
+}
+
+struct BusyOverlay: View {
+    let text: String
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.25).ignoresSafeArea()
+            VStack(spacing: 12) {
+                ProgressView().controlSize(.large)
+                Text(text).font(.subheadline.weight(.semibold).monospacedDigit())
+            }
+            .padding(24)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18))
+        }
+    }
+}
+
+struct ShareSheet: UIViewControllerRepresentable {
+    let urls: [URL]
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: urls, applicationActivities: nil)
+    }
+    func updateUIViewController(_ vc: UIActivityViewController, context: Context) {}
+}

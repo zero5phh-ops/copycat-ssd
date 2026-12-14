@@ -282,6 +282,9 @@ final class BackupEngine: ObservableObject {
                 target = Self.uniqueURL(target)
             }
             try await export(resource, to: target)
+            // File date = when the photo was taken, so computers sort it right
+            // and a restore puts it back on the right day.
+            try? FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: target.path)
             written.append(Self.relative(target, to: root))
         }
         return written

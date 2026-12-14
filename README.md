@@ -1,4 +1,4 @@
-# SSD Backup (working name)
+# CopyCat SSD
 
 A tiny iOS app that backs up your iPhone's photos and videos — plus contacts and
 calendar — to a USB SSD. Plug in, tap one button; next time it only copies
@@ -7,6 +7,16 @@ in the Files app, on a Mac or on Windows without this app.
 
 一个小小的 iOS app：把照片、视频（还有联系人、日历）备份到 USB SSD。插上按一下，
 下次只备份新的。备份出来都是普通档案，以后插上用「文件」App 或电脑就能直接看。
+
+## Features
+
+- **Back up**: photos & videos (originals, Live Photos, edited versions), contacts (.vcf), calendar (.ics).
+- **Album**: browse what is on the SSD by month, full-screen photos and videos, share.
+- **Adjust**: brightness / contrast / saturation / warmth + presets; saved as a new `_adj.HEIC`, the original is never touched.
+- **Duplicate**: `_copy` next to the original.
+- **Restore**: pick photos/videos and put them back into the phone's Photos app.
+- **Never deletes**: deleting on the phone never removes anything from the SSD, and a
+  restored photo is recognised on the next backup instead of being copied twice.
 
 ## What ends up on the drive
 
@@ -34,8 +44,11 @@ in the Files app, on a Mac or on Windows without this app.
 
 ## Build
 
-Xcode 16+ (uses synchronized folders), iOS 17+. Open `SSDBackup.xcodeproj`, set
+Xcode 16+ (uses synchronized folders), iOS 17+. Open `CopyCatSSD.xcodeproj`, set
 your own team, run. Format the SSD as exFAT to share it with Windows and Mac.
+
+Icon: drawn in code (`CopyCatSSD/LogoMark.swift`), rendered by `tools/render_icon.sh`.
+Design mockups: `design/` (FigCraft file + `build.sh` that regenerates it).
 
 ## License
 

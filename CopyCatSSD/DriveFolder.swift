@@ -8,6 +8,7 @@ final class DriveFolder: ObservableObject {
     @Published private(set) var url: URL?
     @Published private(set) var isAvailable = false
     @Published private(set) var freeBytes: Int64?
+    @Published private(set) var totalBytes: Int64?
     @Published private(set) var folderName: String?
     @Published private(set) var volumeName: String?
 
@@ -16,7 +17,7 @@ final class DriveFolder: ObservableObject {
     private let volumeKey = "driveVolumeName"
     private var accessing: URL?
 
-    var hasChosenFolder: Bool { UserDefaults.standard.data(forKey: bookmarkKey) != nil }
+    var hasChosenFolder: Bool { Self.demo || UserDefaults.standard.data(forKey: bookmarkKey) != nil }
 
     /// The folder URL, only while the drive is plugged in.
     var availableURL: URL? { isAvailable ? url : nil }
@@ -40,8 +41,23 @@ final class DriveFolder: ObservableObject {
         refresh()
     }
 
+    /// `-demoDrive` (simulator screenshots): a folder inside the app stands in for the SSD.
+    static let demo = ProcessInfo.processInfo.arguments.contains("-demoDrive")
+
     func refresh() {
         stopAccess()
+        if Self.demo {
+            let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            let folder = docs.appendingPathComponent("iPhone 备份", isDirectory: true)
+            try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            url = folder
+            folderName = "iPhone 备份"
+            volumeName = "Samsung T7"
+            isAvailable = true
+            freeBytes = 612_000_000_000
+            totalBytes = 1_000_000_000_000
+            return
+        }
         guard let data = UserDefaults.standard.data(forKey: bookmarkKey) else {
             url = nil
             isAvailable = false
@@ -62,11 +78,12 @@ final class DriveFolder: ObservableObject {
             if stale, let fresh = try? resolved.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil) {
                 UserDefaults.standard.set(fresh, forKey: bookmarkKey)
             }
-            if let cap = try? resolved.resourceValues(forKeys: [.volumeAvailableCapacityKey]).volumeAvailableCapacity {
-                freeBytes = Int64(cap)
-            }
+            let vals = try? resolved.resourceValues(forKeys: [.volumeAvailableCapacityKey, .volumeTotalCapacityKey])
+            freeBytes = vals?.volumeAvailableCapacity.map(Int64.init)
+            totalBytes = vals?.volumeTotalCapacity.map(Int64.init)
         } else {
             freeBytes = nil
+            totalBytes = nil
         }
     }
 
