@@ -26,7 +26,8 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var inboxToast: String?
     @State private var tab = ProcessInfo.processInfo.arguments.contains("-albumTab") ? 1
-        : ProcessInfo.processInfo.arguments.contains("-whatsappTab") ? 2 : 0
+        : ProcessInfo.processInfo.arguments.contains("-whatsappTab") ? 2
+        : ProcessInfo.processInfo.arguments.contains("-dataTab") ? 3 : 0
 
     private let poll = Timer.publish(every: 2, on: .main, in: .common).autoconnect()
 
@@ -38,6 +39,9 @@ struct RootView: View {
             GalleryView()
                 .tabItem { Label("相簿", systemImage: "photo.on.rectangle") }
                 .tag(1)
+            DataView()
+                .tabItem { Label("资料", systemImage: "tray.full") }
+                .tag(3)
             WhatsAppView()
                 .tabItem { Label("WhatsApp", systemImage: "bubble.left.and.bubble.right") }
                 .tag(2)

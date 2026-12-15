@@ -43,14 +43,23 @@ enum ExtrasImporter {
 
     // MARK: Contacts
 
+    struct Count { var added = 0, skipped = 0, readOnly = 0 }
+
     @MainActor
     static func importContacts(from file: URL) async throws -> String {
+        let incoming = try await Task.detached { try CNContactVCardSerialization.contacts(with: Data(contentsOf: file)) }.value
+        let n = try await addContacts(incoming)
+        return String(localized: "联系人：新增 \(n.added) 个，跳过 \(n.skipped) 个（手机上已有）")
+    }
+
+    /// Adds the contacts the phone doesn't have yet.
+    @MainActor
+    static func addContacts(_ incoming: [CNContact]) async throws -> Count {
         guard try await CNContactStore().requestAccess(for: .contacts) else {
             throw SimpleError("没有联系人权限：到 设置 → CopyCat SSD → 通讯录 打开")
         }
         let (added, skipped) = try await Task.detached(priority: .userInitiated) { () -> (Int, Int) in
             let store = CNContactStore()
-            let incoming = try CNContactVCardSerialization.contacts(with: Data(contentsOf: file))
             let keys = [CNContactGivenNameKey, CNContactMiddleNameKey, CNContactFamilyNameKey,
                         CNContactOrganizationNameKey, CNContactPhoneNumbersKey, CNContactEmailAddressesKey] as [CNKeyDescriptor]
             var known = Set<String>()
@@ -75,7 +84,7 @@ enum ExtrasImporter {
             if pending > 0 { try store.execute(request); added += pending }
             return (added, skipped)
         }.value
-        return String(localized: "联系人：新增 \(added) 个，跳过 \(skipped) 个（手机上已有）")
+        return Count(added: added, skipped: skipped)
     }
 
     /// Same person = same name and a shared phone number or email
@@ -109,12 +118,21 @@ enum ExtrasImporter {
 
     @MainActor
     static func importCalendar(from file: URL) async throws -> String {
+        let text = try String(contentsOf: file, encoding: .utf8)
+        let n = try await addEvents(ICSReader.parse(text).filter { $0.name == "VEVENT" })
+        if n.readOnly > 0 {
+            return String(localized: "日历：新增 \(n.added) 个，跳过 \(n.skipped) 个（手机上已有），生日/假期等订阅日历 \(n.readOnly) 个不用导入")
+        }
+        return String(localized: "日历：新增 \(n.added) 个，跳过 \(n.skipped) 个（手机上已有）")
+    }
+
+    /// Adds the events the phone doesn't have yet; leaves out birthday/holiday/subscribed ones.
+    @MainActor
+    static func addEvents(_ events: [ICSReader.Component]) async throws -> Count {
         let store = EKEventStore()
         guard try await store.requestFullAccessToEvents() else {
             throw SimpleError("没有日历权限：到 设置 → CopyCat SSD → 日历 打开")
         }
-        let text = try String(contentsOf: file, encoding: .utf8)
-        let events = ICSReader.parse(text).filter { $0.name == "VEVENT" }
         var added = 0, skipped = 0, readOnly = 0
 
         // What is already on the phone, over the span the file covers.
@@ -168,10 +186,7 @@ enum ExtrasImporter {
             if pending == 100 { try store.commit(); pending = 0 }
         }
         if pending > 0 { try store.commit() }
-        if readOnly > 0 {
-            return String(localized: "日历：新增 \(added) 个，跳过 \(skipped) 个（手机上已有），生日/假期等订阅日历 \(readOnly) 个不用导入")
-        }
-        return String(localized: "日历：新增 \(added) 个，跳过 \(skipped) 个（手机上已有）")
+        return Count(added: added, skipped: skipped, readOnly: readOnly)
     }
 
     static func eventKey(_ title: String, _ start: Date) -> String {
@@ -197,12 +212,18 @@ enum ExtrasImporter {
 
     @MainActor
     static func importReminders(from file: URL) async throws -> String {
+        let text = try String(contentsOf: file, encoding: .utf8)
+        let n = try await addReminders(ICSReader.parse(text).filter { $0.name == "VTODO" })
+        return String(localized: "提醒事项：新增 \(n.added) 个，跳过 \(n.skipped) 个（手机上已有）")
+    }
+
+    /// Adds the reminders the phone doesn't have yet.
+    @MainActor
+    static func addReminders(_ todos: [ICSReader.Component]) async throws -> Count {
         let store = EKEventStore()
         guard try await store.requestFullAccessToReminders() else {
             throw SimpleError("没有提醒事项权限：到 设置 → CopyCat SSD → 提醒事项 打开")
         }
-        let text = try String(contentsOf: file, encoding: .utf8)
-        let todos = ICSReader.parse(text).filter { $0.name == "VTODO" }
         let existing: [EKReminder] = await withCheckedContinuation { cont in
             store.fetchReminders(matching: store.predicateForReminders(in: nil)) { cont.resume(returning: $0 ?? []) }
         }
@@ -235,7 +256,7 @@ enum ExtrasImporter {
             if pending == 100 { try store.commit(); pending = 0 }
         }
         if pending > 0 { try store.commit() }
-        return String(localized: "提醒事项：新增 \(added) 个，跳过 \(skipped) 个（手机上已有）")
+        return Count(added: added, skipped: skipped)
     }
 
     static func reminderKey(_ title: String, _ due: Date?) -> String {
@@ -261,6 +282,17 @@ enum ICSReader {
         func date(_ n: String) -> (date: Date, dateOnly: Bool)? {
             guard let p = first(n) else { return nil }
             return ICSReader.date(p)
+        }
+
+        /// A whole .ics file holding just this item (for sharing one event or reminder).
+        func icsFile() -> String {
+            var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//CopyCat SSD//iOS//EN", "BEGIN:" + name]
+            for p in props where !p.name.hasPrefix("X-COPYCAT") {
+                let params = p.params.sorted { $0.key < $1.key }.map { ";\($0.key)=" + ($0.value.contains(where: { ":;,".contains($0) }) ? "\"\($0.value)\"" : $0.value) }.joined()
+                lines.append(p.name + params + ":" + p.value)
+            }
+            lines += ["END:" + name, "END:VCALENDAR"]
+            return lines.map(ICSWriter.fold).joined(separator: "\r\n") + "\r\n"
         }
     }
 

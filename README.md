@@ -31,6 +31,7 @@ Free, no ads, no account, no tracking, nothing leaves your phone except to your 
   (about 40,000 without); each export is a snapshot, so export again later for newer messages.
 - **Import back**: contacts, calendar and reminders from a backup on the SSD into the phone (new phone, or after a mistake).
   Anything already on the phone is skipped, so importing twice is safe. Notes can't be imported: iOS doesn't let apps write to Notes.
+- **Data tab**: open the contacts, calendar, reminders and notes on the SSD right in the app — search them, switch to an older backup, and share or restore any single item (a note goes back to Notes through the share sheet).
 - **English and Chinese**: follows the phone's language.
 - **Several phones, one SSD**: each person gets their own folder, opened with Face ID or a password;
   on someone else's phone you can open your album with your password and copy photos into their Photos app.
