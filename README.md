@@ -11,6 +11,9 @@ Files app, on a Mac or on Windows, without this app.
 Free, no ads, no account, no tracking, nothing leaves your phone except to your own drive.
 免费、无广告、不用注册、不追踪；资料只会写进你自己的 SSD。
 
+**Download / 下载:** https://apps.apple.com/app/id6847020165
+
+[![Download on the App Store](https://img.shields.io/badge/App%20Store-Download-0D96F6?style=flat&logo=apple&logoColor=white)](https://apps.apple.com/app/id6847020165)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-FFDD00?style=flat&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/lonnypang)
 
 ## Features
