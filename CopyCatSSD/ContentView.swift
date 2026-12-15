@@ -13,6 +13,7 @@ struct BackupView: View {
     @State private var extrasBusy = false
     @State private var extrasLines: [String] = []
     @State private var showExtras = false
+    @ObservedObject private var files = FilesBackup.shared
 
     var body: some View {
         ScrollView {
@@ -21,8 +22,9 @@ struct BackupView: View {
                 driveCard
                 photoAuthNotice
                 statsCard
+                if files.phase != .idle { filesProgressCard }
                 if engine.phase != .idle { progressCard }
-                if engine.phase == .idle { startButton }
+                if engine.phase == .idle && files.phase == .idle { startButton }
                 if let message = engine.message {
                     Text(message).font(.subheadline).foregroundStyle(Theme.ink).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
                 }
@@ -45,7 +47,7 @@ struct BackupView: View {
         .foregroundStyle(Theme.ink)
         .onAppear { engine.refreshCounts(root: accounts.myFolder) }
         .sheet(isPresented: $showSetup) { AccountSetupView() }
-        .sheet(isPresented: $showExtras) { ExtrasPicker().presentationDetents([.medium]) }
+        .sheet(isPresented: $showExtras) { ExtrasPicker().presentationDetents([.medium, .large]) }
         .fileImporter(isPresented: $picking, allowedContentTypes: [.folder]) { result in
             switch result {
             case .success(let url):
@@ -234,6 +236,7 @@ struct BackupView: View {
                 // Contacts / calendar / reminders first (a few seconds), then the photos.
                 extrasLines = await ExtrasExporter.runSelected(root: url)
                 extrasBusy = false
+                extrasLines += await files.run(root: url)
                 engine.start(root: url)
             }
         } label: {
@@ -266,9 +269,30 @@ struct BackupView: View {
         .disabled(engine.phase != .idle || extrasBusy)
     }
 
+    private var filesProgressCard: some View {
+        CardBox {
+            if files.phase == .scanning {
+                HStack { ProgressView(); Text("正在对照文件「\(files.current)」…").font(.subheadline).lineLimit(1) }
+            } else {
+                HStack {
+                    Text(files.phase == .stopping ? "正在停止…" : "正在备份文件").font(.system(size: 16, weight: .bold))
+                    Spacer()
+                    Text("\(files.done) / \(files.total)").font(.system(size: 14, weight: .semibold).monospacedDigit()).foregroundStyle(Theme.sub)
+                }
+                ProgressTrack(value: Double(files.done) / Double(max(files.total, 1)))
+                Text(files.current).font(.system(size: 13, weight: .medium)).lineLimit(1).truncationMode(.middle)
+                Text("已写入 \(formatBytes(files.bytes))").font(.footnote.monospacedDigit()).foregroundStyle(Theme.sub)
+                Button { files.stop() } label: { Label("停止", systemImage: "stop.fill") }
+                    .buttonStyle(PillButtonStyle(filled: false))
+                    .disabled(files.phase == .stopping)
+            }
+        }
+    }
+
     private var extrasSummary: String {
         _ = showExtras   // re-read after the picker closes
-        let on = ExtrasExporter.Extra.allCases.filter(\.isOn).map(\.title)
+        var on = ExtrasExporter.Extra.allCases.filter(\.isOn).map(\.title)
+        if !files.sources.isEmpty { on.append(String(localized: "文件 \(files.sources.count) 个资料夹")) }
         return on.isEmpty ? String(localized: "只有照片和视频")
                           : String(localized: "照片和视频 + \(on.joined(separator: "、"))")
     }
@@ -290,6 +314,9 @@ struct ExtrasPicker: View {
     @AppStorage("alsoBackup.calendar") private var calendar = false
     @AppStorage("alsoBackup.reminders") private var reminders = false
     @State private var denied: String?
+    @ObservedObject private var files = FilesBackup.shared
+    @State private var pickingFolder = false
+    @State private var folderError: String?
 
     private func binding(_ e: ExtrasExporter.Extra) -> Binding<Bool> {
         switch e {
@@ -327,6 +354,43 @@ struct ExtrasPicker: View {
                         if let denied { Text(denied).foregroundStyle(.red) }
                         Text("勾选的会在按「开始备份」时一起存进 SSD；没有改动就不会多存一份。要看或恢复回手机：到「资料」。")
                     }
+                }
+                Section {
+                    ForEach(files.sources) { s in
+                        HStack(spacing: 12) {
+                            Image(systemName: s.place == "iCloud Drive" ? "icloud" : "folder").foregroundStyle(Theme.orange).frame(width: 24)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(s.name).foregroundStyle(Theme.ink)
+                                Text(s.place).font(.caption).foregroundStyle(Theme.sub)
+                            }
+                            Spacer()
+                            Image(systemName: "checkmark.circle.fill").font(.system(size: 22)).foregroundStyle(Theme.orange)
+                        }
+                        .swipeActions {
+                            Button(role: .destructive) { files.remove(s) } label: { Text("不再备份") }
+                        }
+                    }
+                    Button { pickingFolder = true } label: {
+                        Label("添加资料夹", systemImage: "plus.circle.fill").foregroundStyle(Theme.orange)
+                    }
+                } header: {
+                    Text("「文件」App 里的资料夹")
+                } footer: {
+                    VStack(alignment: .leading, spacing: 6) {
+                        if let folderError { Text(folderError).foregroundStyle(.red) }
+                        Text("可以选「我的 iPhone」里的资料夹（例如 Downloads），也可以选整个 iCloud 云盘。只复制新的和改过的；手机上删掉的文件，SSD 上照样保留。iCloud 里还没下载的文件会先下载，最好连着 Wi-Fi。往左滑可以不再备份某个资料夹（SSD 上已有的不会删）。")
+                    }
+                }
+            }
+            .fileImporter(isPresented: $pickingFolder, allowedContentTypes: [.folder], allowsMultipleSelection: true) { result in
+                switch result {
+                case .success(let urls):
+                    folderError = nil
+                    for u in urls {
+                        do { try files.add(u) } catch { folderError = error.localizedDescription }
+                    }
+                case .failure(let error):
+                    folderError = error.localizedDescription
                 }
             }
             .navigationTitle(Text("一起备份"))

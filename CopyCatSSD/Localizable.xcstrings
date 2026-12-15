@@ -200,6 +200,23 @@
         }
       }
     },
+    "%lld 个资料夹": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld folders"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个资料夹"
+          }
+        }
+      }
+    },
     "%lld 个附件": {
       "extractionState": "manual",
       "localizations": {
@@ -581,6 +598,40 @@
         }
       }
     },
+    "⏹ 文件备份已停止，下次会接着做": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⏹ Files backup stopped; it carries on next time"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⏹ 文件备份已停止，下次会接着做"
+          }
+        }
+      }
+    },
+    "⚠️ 文件「%@」新存 %lld 个，%lld 个失败（下次会再试）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⚠️ Files “%1$@”: %2$lld new, %3$lld failed (tried again next time)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⚠️ 文件「%@」新存 %lld 个，%lld 个失败（下次会再试）"
+          }
+        }
+      }
+    },
     "⚠️ 目前只允许访问「部分照片」，只会备份你选过的。要全部备份：设置 → CopyCat SSD → 照片 → 完全访问。": {
       "extractionState": "manual",
       "localizations": {
@@ -717,6 +768,40 @@
         }
       }
     },
+    "✅ 文件「%@」%lld 个，都备份过了": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "✅ Files “%1$@”: all %2$lld already backed up"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "✅ 文件「%@」%lld 个，都备份过了"
+          }
+        }
+      }
+    },
+    "✅ 文件「%@」新存 %lld 个（%@）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "✅ Files “%1$@”: %2$lld new (%3$@)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "✅ 文件「%@」新存 %lld 个（%@）"
+          }
+        }
+      }
+    },
     "✅ 新增 %lld 个，跳过 %lld 个（手机上已有或订阅日历）": {
       "extractionState": "manual",
       "localizations": {
@@ -764,6 +849,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "✅ 这 %lld 项手机上都有了"
+          }
+        }
+      }
+    },
+    "❌ 「%@」找不到了，请在「一起备份」里重新添加": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "❌ “%@” can no longer be found; add it again under Also Back Up"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "❌ 「%@」找不到了，请在「一起备份」里重新添加"
+          }
+        }
+      }
+    },
+    "❌ 「%@」读不到，请在「一起备份」里重新添加": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "❌ “%@” can’t be read; add it again under Also Back Up"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "❌ 「%@」读不到，请在「一起备份」里重新添加"
           }
         }
       }
@@ -819,6 +938,23 @@
         }
       }
     },
+    "「文件」App 里的资料夹": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folders from the Files app"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「文件」App 里的资料夹"
+          }
+        }
+      }
+    },
     "一起备份": {
       "extractionState": "manual",
       "localizations": {
@@ -832,6 +968,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "一起备份"
+          }
+        }
+      }
+    },
+    "不再备份": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop Backing Up"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不再备份"
           }
         }
       }
@@ -1499,6 +1652,23 @@
         }
       }
     },
+    "可以选「我的 iPhone」里的资料夹（例如 Downloads），也可以选整个 iCloud 云盘。只复制新的和改过的；手机上删掉的文件，SSD 上照样保留。iCloud 里还没下载的文件会先下载，最好连着 Wi-Fi。往左滑可以不再备份某个资料夹（SSD 上已有的不会删）。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a folder in On My iPhone (such as Downloads) or the whole of iCloud Drive. Only new and changed files are copied; files deleted on the phone stay on the SSD. Files still in iCloud are downloaded first, so Wi-Fi is best. Swipe left to stop backing up a folder (what is already on the SSD stays)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可以选「我的 iPhone」里的资料夹（例如 Downloads），也可以选整个 iCloud 云盘。只复制新的和改过的；手机上删掉的文件，SSD 上照样保留。iCloud 里还没下载的文件会先下载，最好连着 Wi-Fi。往左滑可以不再备份某个资料夹（SSD 上已有的不会删）。"
+          }
+        }
+      }
+    },
     "名字（例如 Lonny）": {
       "extractionState": "manual",
       "localizations": {
@@ -1784,6 +1954,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "失败的项目（%lld）"
+          }
+        }
+      }
+    },
+    "存到手机「文件」": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save to Files on Phone"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "存到手机「文件」"
           }
         }
       }
@@ -2502,6 +2689,23 @@
         }
       }
     },
+    "我的 iPhone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On My iPhone"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我的 iPhone"
+          }
+        }
+      }
+    },
     "或输入密码": {
       "extractionState": "manual",
       "localizations": {
@@ -2978,6 +3182,23 @@
         }
       }
     },
+    "搜索文件名": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search file names"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索文件名"
+          }
+        }
+      }
+    },
     "搜索标题、地点、备注": {
       "extractionState": "manual",
       "localizations": {
@@ -3008,6 +3229,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "搜索笔记"
+          }
+        }
+      }
+    },
+    "文件": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Files"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文件"
+          }
+        }
+      }
+    },
+    "文件 %lld 个资料夹": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Files (%lld folders)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文件 %lld 个资料夹"
           }
         }
       }
@@ -3144,6 +3399,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "日历：新增 %lld 个，跳过 %lld 个（手机上已有），生日/假期等订阅日历 %lld 个不用导入"
+          }
+        }
+      }
+    },
+    "旧版本": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Earlier Versions"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "旧版本"
           }
         }
       }
@@ -3301,6 +3573,23 @@
         }
       }
     },
+    "正在备份文件": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backing Up Files"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在备份文件"
+          }
+        }
+      }
+    },
     "正在备份联系人、日历…": {
       "extractionState": "manual",
       "localizations": {
@@ -3348,6 +3637,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在对照手机相簿…"
+          }
+        }
+      }
+    },
+    "正在对照文件「%@」…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking files in “%@”…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在对照文件「%@」…"
           }
         }
       }
@@ -3552,6 +3858,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "没法在 SSD 上写入：%@"
+          }
+        }
+      }
+    },
+    "添加资料夹": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Folder"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加资料夹"
           }
         }
       }
@@ -4202,6 +4525,23 @@
         }
       }
     },
+    "还没有备份文件。到「备份」页 →「一起备份」→「添加资料夹」，选「我的 iPhone」里的 Downloads 或 iCloud 云盘，再按开始备份。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No files backed up yet. On the Backup page → Also Back Up → Add Folder, pick Downloads in On My iPhone or iCloud Drive, then tap Start Backup."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有备份文件。到「备份」页 →「一起备份」→「添加资料夹」，选「我的 iPhone」里的 Downloads 或 iCloud 云盘，再按开始备份。"
+          }
+        }
+      }
+    },
     "还没有备份，先在「备份」页导出": {
       "extractionState": "manual",
       "localizations": {
@@ -4253,6 +4593,23 @@
         }
       }
     },
+    "还没有：到「备份」页的「一起备份」添加资料夹": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None yet — add a folder under Also Back Up on the Backup page"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有：到「备份」页的「一起备份」添加资料夹"
+          }
+        }
+      }
+    },
     "还没选备份位置": {
       "extractionState": "manual",
       "localizations": {
@@ -4266,6 +4623,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "还没选备份位置"
+          }
+        }
+      }
+    },
+    "这个资料夹是空的。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This folder is empty."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个资料夹是空的。"
           }
         }
       }

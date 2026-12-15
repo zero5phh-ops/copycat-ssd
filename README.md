@@ -31,6 +31,10 @@ Free, no ads, no account, no tracking, nothing leaves your phone except to your 
   (about 40,000 without); each export is a snapshot, so export again later for newer messages.
 - **Also back up**: tick contacts, calendar and/or reminders once; every Start Backup then saves them too (.vcf / .ics / .csv).
   If nothing changed since last time, no new file is written.
+- **Files app folders**: under Also Back Up → Add Folder, pick folders from On My iPhone (e.g. Downloads), iCloud Drive or another
+  provider; each Start Backup copies what is new or changed into `Files/<folder>/` (iCloud files are downloaded first).
+  Nothing is deleted on the SSD; a changed file keeps its older copy in `Files/_Earlier versions/`. Browse, open, share or save
+  a copy back to the phone from Data → Files.
 - **Restore back**: from the Data tab, restore everything or a single item (new phone, or after a mistake).
   Anything already on the phone is skipped, so restoring twice is safe. Notes can't be written back directly: iOS doesn't let apps write to Notes.
 - **Data tab**: open the contacts (A–Z index), calendar (month / 7-day / list), reminders and notes on the SSD right in the app — search them, switch to an older backup, and share or restore any single item (a note goes back to Notes through the share sheet).

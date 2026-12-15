@@ -30,6 +30,7 @@ struct DataView: View {
                     case .calendar: EventsBrowser(root: root)
                     case .reminders: RemindersBrowser(root: root)
                     case .notes: NotesBrowser(root: root)
+                    case .files: FilesBrowser(folder: FileFolder(url: FilesBrowser.root(root), title: String(localized: "文件")))
                     }
                 }
             }
@@ -106,12 +107,14 @@ struct DataView: View {
         }
         let notes = NotesBrowser.entries(in: root).count
         s[.notes] = notes > 0 ? String(localized: "\(notes) 条") : String(localized: "从「备忘录」分享笔记到 CopyCat SSD 就会存在这里")
+        let folders = FilesBrowser.list(FilesBrowser.root(root)).filter { $0.isFolder && $0.url.lastPathComponent != FilesBackup.earlier }.count
+        s[.files] = folders > 0 ? String(localized: "\(folders) 个资料夹") : String(localized: "还没有：到「备份」页的「一起备份」添加资料夹")
         summary = s
     }
 }
 
 enum DataRoute: String, Hashable, CaseIterable, Identifiable {
-    case contacts, calendar, reminders, notes
+    case contacts, calendar, reminders, notes, files
     var id: String { rawValue }
     var title: LocalizedStringKey {
         switch self {
@@ -119,6 +122,7 @@ enum DataRoute: String, Hashable, CaseIterable, Identifiable {
         case .calendar: return "日历"
         case .reminders: return "提醒事项"
         case .notes: return "笔记"
+        case .files: return "文件"
         }
     }
     var icon: String {
@@ -127,6 +131,7 @@ enum DataRoute: String, Hashable, CaseIterable, Identifiable {
         case .calendar: return "calendar"
         case .reminders: return "checklist"
         case .notes: return "note.text"
+        case .files: return "folder"
         }
     }
     var kind: ExtrasImporter.Kind? {
@@ -134,7 +139,7 @@ enum DataRoute: String, Hashable, CaseIterable, Identifiable {
         case .contacts: return .contacts
         case .calendar: return .calendar
         case .reminders: return .reminders
-        case .notes: return nil
+        case .notes, .files: return nil
         }
     }
 }
