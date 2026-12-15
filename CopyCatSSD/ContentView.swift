@@ -54,7 +54,7 @@ struct BackupView: View {
                     engine.refreshCounts(root: accounts.myFolder)
                     Task { await library.reload(root: accounts.viewingFolder) }
                 } catch {
-                    pickError = "记不住这个资料夹：\(error.localizedDescription)"
+                    pickError = String(localized: "记不住这个资料夹：\(error.localizedDescription)")
                 }
             case .failure(let error):
                 pickError = error.localizedDescription
@@ -94,7 +94,7 @@ struct BackupView: View {
                             .lineLimit(1)
                         HStack(spacing: 6) {
                             Circle().fill(drive.isAvailable ? Theme.green : Theme.sub.opacity(0.5)).frame(width: 7, height: 7)
-                            Text(drive.isAvailable ? "已连接" + freeText : "没插上（插上会自动认到）")
+                            Text(drive.isAvailable ? "已连接\(freeText)" : "没插上（插上会自动认到）")
                                 .font(.footnote).foregroundStyle(Theme.sub)
                         }
                     } else {
@@ -143,8 +143,8 @@ struct BackupView: View {
 
     private var freeText: String {
         guard let free = drive.freeBytes else { return "" }
-        if let total = drive.totalBytes { return " · 剩余 \(formatBytes(free)) / \(formatBytes(total))" }
-        return " · 剩余 " + formatBytes(free)
+        if let total = drive.totalBytes { return String(localized: " · 剩余 \(formatBytes(free)) / \(formatBytes(total))") }
+        return String(localized: " · 剩余 \(formatBytes(free))")
     }
 
     private var usedFraction: Double? {
@@ -171,7 +171,7 @@ struct BackupView: View {
         }
     }
 
-    private func notice(_ text: String, _ color: Color) -> some View {
+    private func notice(_ text: LocalizedStringKey, _ color: Color) -> some View {
         Text(text).font(.footnote).foregroundStyle(color).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
     }
 
@@ -187,7 +187,7 @@ struct BackupView: View {
         }
     }
 
-    private func stat(_ title: String, _ value: Int?, _ accent: Bool) -> some View {
+    private func stat(_ title: LocalizedStringKey, _ value: Int?, _ accent: Bool) -> some View {
         VStack(spacing: 6) {
             Text(value.map { $0.formatted() } ?? "—")
                 .font(.system(size: 24, weight: .bold).monospacedDigit())
@@ -211,9 +211,9 @@ struct BackupView: View {
                 ProgressTrack(value: Double(engine.sessionDone + engine.sessionFailed) / Double(max(engine.sessionTotal, 1)))
                 Text(engine.currentName).font(.system(size: 13, weight: .medium)).lineLimit(1)
                 HStack {
-                    Text("已写入 " + formatBytes(engine.bytesThisRun))
+                    Text("已写入 \(formatBytes(engine.bytesThisRun))")
                     Spacer()
-                    Text(formatBytes(Int64(engine.bytesPerSecond)) + "/秒")
+                    Text("\(formatBytes(Int64(engine.bytesPerSecond)))/秒")
                 }
                 .font(.footnote.monospacedDigit())
                 .foregroundStyle(Theme.sub)
@@ -252,7 +252,7 @@ struct BackupView: View {
         .disabled(accounts.myFolder == nil || engine.phase != .idle || extrasBusy)
     }
 
-    private func extraRow(_ icon: String, _ title: String, _ ext: String, job: @escaping (URL) async throws -> String) -> some View {
+    private func extraRow(_ icon: String, _ title: LocalizedStringKey, _ ext: String, job: @escaping (URL) async throws -> String) -> some View {
         Button {
             guard let root = accounts.myFolder else { return }
             extrasBusy = true

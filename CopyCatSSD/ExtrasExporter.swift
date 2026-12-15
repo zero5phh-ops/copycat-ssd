@@ -4,7 +4,7 @@ import Foundation
 
 struct SimpleError: LocalizedError {
     let text: String
-    init(_ text: String) { self.text = text }
+    init(_ text: String.LocalizationValue) { self.text = String(localized: text) }
     var errorDescription: String? { text }
 }
 
@@ -32,7 +32,7 @@ enum ExtrasExporter {
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let name = "contacts-\(stamp()).vcf"
         try data.write(to: dir.appendingPathComponent(name))
-        return "联系人 \(count) 个 → Contacts/\(name)"
+        return String(localized: "联系人 \(count) 个 → Contacts/\(name)")
     }
 
     @MainActor
@@ -63,7 +63,7 @@ enum ExtrasExporter {
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let name = "calendar-\(stamp()).ics"
         try Data(ics.utf8).write(to: dir.appendingPathComponent(name))
-        return "日历事件 \(events.count) 个 → Calendar/\(name)"
+        return String(localized: "日历事件 \(events.count) 个 → Calendar/\(name)")
     }
 
     /// All reminders (done and not done, every list) → .ics (VTODO) for apps + .csv for Excel.
@@ -87,7 +87,7 @@ enum ExtrasExporter {
         try Data(ICSWriter.makeTodos(sorted).utf8).write(to: dir.appendingPathComponent("reminders-\(s).ics"))
         try ReminderCSV.make(sorted).write(to: dir.appendingPathComponent("reminders-\(s).csv"))
         let open = sorted.filter { !$0.isCompleted }.count
-        return "提醒事项 \(sorted.count) 个（未完成 \(open)）→ Reminders/reminders-\(s).ics + .csv"
+        return String(localized: "提醒事项 \(sorted.count) 个（未完成 \(open)）→ Reminders/reminders-\(s).ics + .csv")
     }
 }
 
@@ -109,17 +109,17 @@ enum ReminderCSV {
         func cell(_ s: String) -> String { "\"" + s.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }
         func priority(_ p: Int) -> String {
             switch p {
-            case 1...4: return "高"
-            case 5: return "中"
-            case 6...9: return "低"
+            case 1...4: return String(localized: "高")
+            case 5: return String(localized: "中")
+            case 6...9: return String(localized: "低")
             default: return ""
             }
         }
-        var rows = ["清单,标题,备注,到期,优先级,已完成,完成时间,建立时间,链接"]
+        var rows = [String(localized: "清单,标题,备注,到期,优先级,已完成,完成时间,建立时间,链接")]
         for r in items {
             rows.append([
                 r.calendar?.title ?? "", r.title ?? "", r.notes ?? "", date(r.dueDateComponents),
-                priority(r.priority), r.isCompleted ? "是" : "", plain(r.completionDate), plain(r.creationDate),
+                priority(r.priority), r.isCompleted ? String(localized: "是") : "", plain(r.completionDate), plain(r.creationDate),
                 r.url?.absoluteString ?? "",
             ].map(cell).joined(separator: ","))
         }

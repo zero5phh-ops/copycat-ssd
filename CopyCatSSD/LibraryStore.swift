@@ -88,7 +88,7 @@ final class LibraryStore: ObservableObject {
             let full = URL(fileURLWithPath: dir).standardizedFileURL.path + "/"
             let monthKey = full.hasPrefix(photosPath) ? String(full.dropFirst(photosPath.count).dropLast()) : "其他"
             let parts = monthKey.split(separator: "/")
-            let title = parts.count == 2 ? "\(parts[0]) 年 \(Int(parts[1]) ?? 0) 月" : monthKey
+            let title = parts.count == 2 ? monthTitle(Int(parts[0]) ?? 0, Int(parts[1]) ?? 0) : (monthKey == "其他" ? String(localized: "其他") : monthKey)
 
             for e in entries {
                 let ext = e.url.pathExtension.lowercased()
@@ -160,4 +160,14 @@ final class Thumbs: @unchecked Sendable {
         let s = Int(d.seconds.rounded())
         return s >= 3600 ? String(format: "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60) : String(format: "%d:%02d", s / 60, s % 60)
     }
+}
+
+/// "2026年12月" in Chinese, "December 2026" in English — in the app's own language.
+private func monthTitle(_ year: Int, _ month: Int) -> String {
+    let lang = Bundle.main.preferredLocalizations.first ?? "en"
+    let f = DateFormatter()
+    f.locale = Locale(identifier: lang)
+    f.setLocalizedDateFormatFromTemplate("yMMMM")
+    guard let d = Calendar(identifier: .gregorian).date(from: DateComponents(year: year, month: month, day: 1)) else { return "\(year)-\(month)" }
+    return f.string(from: d)
 }

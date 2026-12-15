@@ -45,7 +45,7 @@ struct ViewerView: View {
         .onDisappear { player?.pause() }
         .fullScreenCover(isPresented: $adjusting) {
             AdjustView(item: item) { saved in
-                toast = "✅ 已另存 \(saved)"
+                toast = String(localized: "✅ 已另存 \(saved)")
                 Task { await library.reload(root: library.root) }
             }
         }
@@ -99,7 +99,7 @@ struct ViewerView: View {
         .background(LinearGradient(colors: [.clear, .black.opacity(0.7)], startPoint: .top, endPoint: .bottom))
     }
 
-    private func barButton(_ title: String, _ icon: String, action: @escaping () -> Void) -> some View {
+    private func barButton(_ title: LocalizedStringKey, _ icon: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 5) {
                 Image(systemName: icon).font(.system(size: 21))
@@ -154,16 +154,16 @@ struct ViewerView: View {
     // MARK: Actions
 
     private func doShare() async {
-        busy = "准备中…"
+        busy = String(localized: "准备中…")
         if let urls = try? await FileActions.shareCopies([item]) { share = ShareBundle(urls: urls) }
         busy = nil
     }
 
     private func doDuplicate() async {
-        busy = "复制中…"
+        busy = String(localized: "复制中…")
         do {
             try await FileActions.duplicate(item)
-            toast = "✅ 已复制一份"
+            toast = String(localized: "✅ 已复制一份")
             await library.reload(root: library.root)
         } catch {
             toast = "❌ " + error.localizedDescription
@@ -172,10 +172,10 @@ struct ViewerView: View {
     }
 
     private func doRestore() async {
-        busy = "恢复到相簿…"
+        busy = String(localized: "恢复到相簿…")
         do {
             _ = try await FileActions.restore([item]) { _ in }
-            toast = "✅ 已恢复到手机相簿"
+            toast = String(localized: "✅ 已恢复到手机相簿")
         } catch {
             toast = "❌ " + error.localizedDescription
         }
@@ -279,9 +279,9 @@ struct AdjustView: View {
         .padding(.horizontal, 18)
     }
 
-    private func slider(_ title: String, _ value: Binding<Double>) -> some View {
+    private func slider(_ title: LocalizedStringKey, _ value: Binding<Double>) -> some View {
         HStack(spacing: 12) {
-            Text(title).font(.system(size: 13, weight: .medium)).foregroundStyle(.white.opacity(0.85)).frame(width: 34, alignment: .leading)
+            Text(title).font(.system(size: 13, weight: .medium)).foregroundStyle(.white.opacity(0.85)).lineLimit(1).minimumScaleFactor(0.8).frame(width: 72, alignment: .leading)
             Slider(value: value, in: -1...1).tint(Theme.orange)
             Text(String(format: "%+d", Int((value.wrappedValue * 100).rounded())))
                 .font(.system(size: 12, weight: .medium).monospacedDigit())
@@ -294,7 +294,7 @@ struct AdjustView: View {
         let url = item.url
         guard let small = await Task.detached(priority: .userInitiated, operation: { Thumbs.decode(url, maxPixel: 1600) }).value,
               let ci = CIImage(image: small) else {
-            error = "读不了这张照片"
+            error = String(localized: "读不了这张照片")
             return
         }
         base = ci

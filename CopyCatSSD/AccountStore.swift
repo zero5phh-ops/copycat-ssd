@@ -180,16 +180,16 @@ final class AccountStore: ObservableObject {
     // MARK: Face ID
 
     @Published private(set) var biometryAvailable = false
-    private(set) var biometryName = "脸部解锁"
+    private(set) var biometryName = String(localized: "脸部解锁")
 
     /// Checked once at launch and whenever the app comes back (user may enrol meanwhile).
     func refreshBiometry() {
         let ctx = LAContext()
         biometryAvailable = ctx.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
         switch ctx.biometryType {
-        case .touchID: biometryName = "指纹解锁"
+        case .touchID: biometryName = String(localized: "指纹解锁")
         case .opticID: biometryName = "Optic ID"
-        default: biometryName = "脸部解锁"
+        default: biometryName = String(localized: "脸部解锁")
         }
     }
 
@@ -208,10 +208,10 @@ final class AccountStore: ObservableObject {
     func unlockWithFace(_ id: String) async -> String? {
         guard faceIDEnabled(id), let a = accounts.first(where: { $0.id == id }) else { return "" }
         let ctx = LAContext()
-        ctx.localizedFallbackTitle = "输入密码"
+        ctx.localizedFallbackTitle = String(localized: "输入密码")
         do {
             if try await ctx.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics,
-                                            localizedReason: "打开 \(a.name) 的相簿") {
+                                            localizedReason: String(localized: "打开 \(a.name) 的相簿")) {
                 unlocked.insert(id)
                 return nil
             }
@@ -219,10 +219,10 @@ final class AccountStore: ObservableObject {
         } catch let e as LAError {
             switch e.code {
             case .userCancel, .userFallback, .appCancel, .systemCancel: return ""
-            case .biometryLockout: return "\(biometryName)已被锁定，请输入密码"
-            case .biometryNotEnrolled: return "这台手机还没设定\(biometryName)"
-            case .biometryNotAvailable: return "\(biometryName)用不了（设定 › 面容 ID 里允许 CopyCat SSD）"
-            default: return "\(biometryName)没认出来，请再试或输入密码"
+            case .biometryLockout: return String(localized: "\(biometryName)已被锁定，请输入密码")
+            case .biometryNotEnrolled: return String(localized: "这台手机还没设定\(biometryName)")
+            case .biometryNotAvailable: return String(localized: "\(biometryName)用不了（设定 › 面容 ID 里允许 CopyCat SSD）")
+            default: return String(localized: "\(biometryName)没认出来，请再试或输入密码")
             }
         } catch {
             return error.localizedDescription

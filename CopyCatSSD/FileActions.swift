@@ -144,11 +144,11 @@ struct Adjustments: Equatable {
     var isIdentity: Bool { self == Adjustments() }
 
     static let presets: [(String, Adjustments)] = [
-        ("原图", Adjustments()),
-        ("鲜艳", Adjustments(brightness: 0.05, contrast: 0.25, saturation: 0.45, warmth: 0)),
-        ("暖", Adjustments(brightness: 0.05, contrast: 0.1, saturation: 0.1, warmth: 0.6)),
-        ("冷", Adjustments(brightness: 0, contrast: 0.1, saturation: 0, warmth: -0.6)),
-        ("黑白", Adjustments(brightness: 0, contrast: 0.25, saturation: -1, warmth: 0)),
+        (String(localized: "原图"), Adjustments()),
+        (String(localized: "鲜艳"), Adjustments(brightness: 0.05, contrast: 0.25, saturation: 0.45, warmth: 0)),
+        (String(localized: "暖"), Adjustments(brightness: 0.05, contrast: 0.1, saturation: 0.1, warmth: 0.6)),
+        (String(localized: "冷"), Adjustments(brightness: 0, contrast: 0.1, saturation: 0, warmth: -0.6)),
+        (String(localized: "黑白"), Adjustments(brightness: 0, contrast: 0.25, saturation: -1, warmth: 0)),
     ]
 
     func apply(to input: CIImage) -> CIImage {

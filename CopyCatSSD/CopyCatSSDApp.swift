@@ -75,7 +75,7 @@ struct RootView: View {
         accounts.load(root: drive.availableURL)
         if let root = drive.availableURL {
             let moved = SharedInbox.flush(root: root, myFolder: accounts.me?.folder)
-            if moved > 0 { inboxToast = "已把分享的 \(moved) 条笔记存进 SSD" }
+            if moved > 0 { inboxToast = String(localized: "已把分享的 \(moved) 条笔记存进 SSD") }
         }
         engine.refreshCounts(root: accounts.myFolder)
         Task { await library.reload(root: accounts.viewingFolder) }

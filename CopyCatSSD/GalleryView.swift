@@ -45,7 +45,7 @@ struct GalleryView: View {
         withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
             columnCount = Self.levels[next]
         }
-        levelHint = "\(columnCount) 列"
+        levelHint = String(localized: "\(columnCount) 列")
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
     }
 
@@ -160,7 +160,7 @@ struct GalleryView: View {
                 }
                 if accounts.viewingFolder != nil {
                 Picker("", selection: $filter) {
-                    ForEach(Filter.allCases, id: \.self) { Text($0.rawValue) }
+                    ForEach(Filter.allCases, id: \.self) { Text(LocalizedStringKey($0.rawValue)) }
                 }
                 .pickerStyle(.segmented)
                 }
@@ -173,7 +173,7 @@ struct GalleryView: View {
         .padding(.top, 12)
     }
 
-    private func emptyState(icon: String, text: String) -> some View {
+    private func emptyState(icon: String, text: LocalizedStringKey) -> some View {
         VStack(spacing: 14) {
             Image(systemName: icon).font(.system(size: 44)).foregroundStyle(Theme.sub.opacity(0.6))
             Text(text).font(.subheadline).foregroundStyle(Theme.sub).multilineTextAlignment(.center)
@@ -233,10 +233,10 @@ struct GalleryView: View {
 
     private func restoreSelected() async {
         let items = selectedItems
-        busy = "恢复中 0 / \(items.count)"
+        busy = String(localized: "恢复中 \(0) / \(items.count)")
         do {
-            let n = try await FileActions.restore(items) { done in busy = "恢复中 \(done) / \(items.count)" }
-            toast = "✅ 已恢复 \(n) 项到手机相簿"
+            let n = try await FileActions.restore(items) { done in busy = String(localized: "恢复中 \(done) / \(items.count)") }
+            toast = String(localized: "✅ 已恢复 \(n) 项到手机相簿")
             selecting = false
             selected.removeAll()
         } catch {
@@ -247,20 +247,20 @@ struct GalleryView: View {
 
     private func duplicateSelected() async {
         let items = selectedItems
-        busy = "复制中…"
+        busy = String(localized: "复制中…")
         var ok = 0
         for item in items {
             if (try? await FileActions.duplicate(item)) != nil { ok += 1 }
         }
         busy = nil
-        toast = ok == items.count ? "✅ 已复制 \(ok) 项" : "复制了 \(ok) / \(items.count) 项"
+        toast = ok == items.count ? String(localized: "✅ 已复制 \(ok) 项") : String(localized: "复制了 \(ok) / \(items.count) 项")
         selecting = false
         selected.removeAll()
         await library.reload(root: library.root)
     }
 
     private func shareSelected() async {
-        busy = "准备中…"
+        busy = String(localized: "准备中…")
         do {
             shareURLs = ShareBundle(urls: try await FileActions.shareCopies(selectedItems))
         } catch {

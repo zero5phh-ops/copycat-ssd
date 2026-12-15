@@ -34,7 +34,7 @@ final class ShareModel: ObservableObject {
         do {
             let note = try await Collector.collect(items)
             let result = try NoteWriter.write(note)
-            state = .done(result.onSSD ? "已存到 SSD" : "先存在手机里", result.detail)
+            state = .done(result.onSSD ? String(localized: "已存到 SSD") : String(localized: "先存在手机里"), result.detail)
         } catch {
             state = .failed(error.localizedDescription)
         }
@@ -153,7 +153,7 @@ enum Collector {
 
 struct ShareError: LocalizedError {
     let text: String
-    init(_ t: String) { text = t }
+    init(_ t: String.LocalizationValue) { text = String(localized: t) }
     var errorDescription: String? { text }
 }
 
@@ -199,8 +199,8 @@ enum NoteWriter {
             .appendingPathComponent(account ?? "_", isDirectory: true)
             .appendingPathComponent("Notes", isDirectory: true)
         _ = try save(note, name: name, in: dir)
-        let who = accountName.map { "「\($0)」的" } ?? ""
-        return Result(onSSD: false, detail: "SSD 现在连不上。下次插上 SSD 并打开 CopyCat SSD，会自动搬进\(who) Notes 资料夹。")
+        let who = accountName.map { String(localized: "「\($0)」的") } ?? ""
+        return Result(onSSD: false, detail: String(localized: "SSD 现在连不上。下次插上 SSD 并打开 CopyCat SSD，会自动搬进\(who) Notes 资料夹。"))
     }
 
     /// Text only → one .txt file. With pictures/files → a folder holding note.txt and them.
@@ -236,7 +236,7 @@ enum NoteWriter {
         let first = note.texts.first?
             .split(whereSeparator: \.isNewline).first.map(String.init)?
             .trimmingCharacters(in: .whitespaces) ?? ""
-        var t = first.isEmpty ? (note.files.first?.deletingPathExtension().lastPathComponent ?? "笔记") : first
+        var t = first.isEmpty ? (note.files.first?.deletingPathExtension().lastPathComponent ?? String(localized: "笔记")) : first
         for bad in ["/", ":", "\\", "?", "*", "\"", "<", ">", "|"] { t = t.replacingOccurrences(of: bad, with: " ") }
         if t.hasPrefix(".") { t = "_" + t }
         return String(t.prefix(40)).trimmingCharacters(in: .whitespaces)

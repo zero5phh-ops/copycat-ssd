@@ -85,8 +85,8 @@ enum BackupStop: LocalizedError {
     case driveGone, diskFull
     var errorDescription: String? {
         switch self {
-        case .driveGone: return "SSD 断开了，已停止。插回去再按「开始备份」，会从断开的地方接着做。"
-        case .diskFull: return "SSD 空间不够，已停止。"
+        case .driveGone: return String(localized: "SSD 断开了，已停止。插回去再按「开始备份」，会从断开的地方接着做。")
+        case .diskFull: return String(localized: "SSD 空间不够，已停止。")
         }
     }
 }
@@ -182,7 +182,7 @@ final class BackupEngine: ObservableObject {
         do {
             manifest = try Manifest(root: root, create: true)
         } catch {
-            message = "没法在 SSD 上写入：\(error.localizedDescription)"
+            message = String(localized: "没法在 SSD 上写入：\(error.localizedDescription)")
             return
         }
 
@@ -203,7 +203,7 @@ final class BackupEngine: ObservableObject {
         bytesPerSecond = 0
 
         if todo.isEmpty {
-            message = "全部都已经备份过了 ✅"
+            message = String(localized: "全部都已经备份过了 ✅")
             return
         }
 
@@ -238,11 +238,11 @@ final class BackupEngine: ObservableObject {
 
         bytesThisRun = counter.total
         if Task.isCancelled {
-            message = "已停止（本次完成 \(sessionDone) 项）。下次按「开始备份」会接着做。"
+            message = String(localized: "已停止（本次完成 \(sessionDone) 项）。下次按「开始备份」会接着做。")
         } else if sessionFailed == 0 {
-            message = "完成 ✅ 本次备份 \(sessionDone) 项"
+            message = String(localized: "完成 ✅ 本次备份 \(sessionDone) 项")
         } else {
-            message = "完成，但有 \(sessionFailed) 项失败（见下方）。再按一次「开始备份」会重试失败的。"
+            message = String(localized: "完成，但有 \(sessionFailed) 项失败（见下方）。再按一次「开始备份」会重试失败的。")
         }
     }
 

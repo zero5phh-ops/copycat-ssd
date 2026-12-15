@@ -20,7 +20,7 @@ struct AccountSetupView: View {
             Form {
                 if !accounts.accounts.isEmpty {
                     Picker("", selection: $mode) {
-                        ForEach(Mode.allCases, id: \.self) { Text($0.rawValue) }
+                        ForEach(Mode.allCases, id: \.self) { Text(LocalizedStringKey($0.rawValue)) }
                     }
                     .pickerStyle(.segmented)
                     .listRowBackground(Color.clear)
@@ -171,7 +171,7 @@ struct LockView: View {
             password = ""
             error = nil
         } else {
-            error = "密码不对"
+            error = String(localized: "密码不对")
             password = ""
         }
     }
@@ -203,7 +203,7 @@ struct AccountMenu: View {
         } label: {
             HStack(spacing: 5) {
                 Image(systemName: accounts.viewingFolder == nil ? "lock.fill" : "person.crop.circle.fill")
-                Text(accounts.viewing?.name ?? "账号").lineLimit(1)
+                Text(accounts.viewing?.name ?? String(localized: "账号")).lineLimit(1)
                 Image(systemName: "chevron.down").font(.caption.bold())
             }
             .font(.system(size: 14, weight: .semibold))
@@ -214,6 +214,6 @@ struct AccountMenu: View {
     }
 
     private func title(_ a: Account) -> String {
-        a.id == accounts.myID ? "\(a.name)（这台手机）" : a.name
+        a.id == accounts.myID ? String(localized: "\(a.name)（这台手机）") : a.name
     }
 }

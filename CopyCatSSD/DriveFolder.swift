@@ -52,7 +52,7 @@ final class DriveFolder: ObservableObject {
             let folder = docs.appendingPathComponent("iPhone 备份", isDirectory: true)
             try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             url = folder
-            folderName = "iPhone 备份"
+            folderName = String(localized: "iPhone 备份")
             volumeName = "Samsung T7"
             isAvailable = true
             freeBytes = 612_000_000_000
