@@ -112,12 +112,19 @@ struct ZipReader {
         var remaining = entry.compressedSize
         let chunk = 1 << 20
 
+        // Every chunk is read inside its own autorelease pool. Without it, FileHandle's
+        // buffers pile up until the whole entry is done, and a few hundred MB of video
+        // gets the share extension (~120 MB limit) killed by iOS.
         if entry.method == 0 {
             while remaining > 0 {
-                guard let d = try h.read(upToCount: Int(min(UInt64(chunk), remaining))), !d.isEmpty else { break }
-                remaining -= UInt64(d.count)
-                crc.update(d)
-                try out.write(contentsOf: d)
+                let more = try autoreleasepool { () throws -> Bool in
+                    guard let d = try h.read(upToCount: Int(min(UInt64(chunk), remaining))), !d.isEmpty else { return false }
+                    remaining -= UInt64(d.count)
+                    crc.update(d)
+                    try out.write(contentsOf: d)
+                    return true
+                }
+                if !more { break }
             }
         } else {
             // COMPRESSION_ZLIB is raw deflate (no zlib header), which is what zip stores.
@@ -127,10 +134,12 @@ struct ZipReader {
                 remaining -= UInt64(d.count)
                 return d.isEmpty ? nil : d
             }
-            while let d = try filter.readData(ofLength: chunk), !d.isEmpty {
+            while try autoreleasepool(invoking: { () throws -> Bool in
+                guard let d = try filter.readData(ofLength: chunk), !d.isEmpty else { return false }
                 crc.update(d)
                 try out.write(contentsOf: d)
-            }
+                return true
+            }) {}
         }
         if crc.value != entry.crc { throw ZipError("checksum mismatch in \(entry.name)") }
     }

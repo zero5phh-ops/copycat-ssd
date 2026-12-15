@@ -221,6 +221,40 @@
           }
         }
       }
+    },
+    "「%@」%lld MB。打开 CopyCat SSD 的 WhatsApp 页，会自动解压。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@”, %2$lld MB. Open the WhatsApp tab in CopyCat SSD and it unpacks by itself."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」%lld MB。打开 CopyCat SSD 的 WhatsApp 页，会自动解压。"
+          }
+        }
+      }
+    },
+    "SSD 现在连不上。下次插上 SSD 并打开 CopyCat SSD，会自动搬进%@ WhatsApp 资料夹并解压。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The SSD can't be reached right now. Next time you plug it in and open CopyCat SSD, this chat moves into %@WhatsApp folder and unpacks by itself."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSD 现在连不上。下次插上 SSD 并打开 CopyCat SSD，会自动搬进%@ WhatsApp 资料夹并解压。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

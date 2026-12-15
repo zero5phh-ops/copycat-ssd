@@ -32,7 +32,11 @@ final class WhatsAppStore: ObservableObject {
         self.root = root
         guard let root else { chats = []; return }
         loading = true
-        let list = await Task.detached(priority: .userInitiated) { Self.scan(root) }.value
+        let list = await Task.detached(priority: .userInitiated) { () -> [WAChat] in
+            // Big exports arrive as a .zip (from the share extension, or copied onto the drive by hand).
+            WhatsAppArchive.unpackZips(in: root.appendingPathComponent(WhatsAppArchive.kind, isDirectory: true))
+            return Self.scan(root)
+        }.value
         if self.root == root { chats = list }
         loading = false
     }

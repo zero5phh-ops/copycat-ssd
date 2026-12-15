@@ -21,8 +21,12 @@ enum SharedInbox {
 
     /// Moves everything waiting in the inbox onto the drive. Returns how many notes / chats moved.
     /// Only the inbox copy (inside the app) is removed, and only after the move succeeded.
+    private static let flushLock = NSLock()
+
     @discardableResult
     static func flush(root: URL, myFolder: String?) -> Int {
+        guard flushLock.try() else { return 0 }   // a big move is already running
+        defer { flushLock.unlock() }
         let fm = FileManager.default
         guard let inbox, let owners = try? fm.contentsOfDirectory(at: inbox, includingPropertiesForKeys: nil,
                                                                   options: [.skipsHiddenFiles]) else { return 0 }
@@ -37,7 +41,8 @@ enum SharedInbox {
                 guard (try? fm.createDirectory(at: destDir, withIntermediateDirectories: true)) != nil else { continue }
                 for item in (try? fm.contentsOfDirectory(at: kind, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])) ?? [] {
                     if item.pathExtension == "part" { continue }
-                    if kind.lastPathComponent == WhatsAppArchive.kind {
+                    // A big export waits here as its .zip: copy it like a file; the WhatsApp tab unpacks it.
+                    if kind.lastPathComponent == WhatsAppArchive.kind, item.pathExtension.lowercased() != "zip" {
                         // A chat folder: update the same chat on the SSD instead of making "<name> 2".
                         let dest = destDir.appendingPathComponent(item.lastPathComponent, isDirectory: true)
                         if (try? WhatsAppArchive.merge(item, into: dest)) != nil {

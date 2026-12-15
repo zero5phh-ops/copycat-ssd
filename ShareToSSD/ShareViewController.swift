@@ -34,17 +34,29 @@ final class ShareModel: ObservableObject {
     func save(_ items: [NSExtensionItem]) async {
         do {
             let note = try await Collector.collect(items)
-            let staged: WhatsAppArchive.Staged?
-            do {
-                staged = try WhatsAppArchive.stage(files: note.files, in: FileManager.default.temporaryDirectory)
-            } catch {
-                throw ShareError("这个 WhatsApp 导出档打不开：\(error.localizedDescription)")
-            }
-            let result = try staged.map { try WhatsAppWriter.write($0) } ?? NoteWriter.write(note)
+            // Off the main thread, so the card keeps spinning and iOS doesn't think we hung.
+            let result = try await Task.detached(priority: .userInitiated) { try Self.write(note) }.value
             state = .done(result.onSSD ? String(localized: "已存到 SSD") : String(localized: "先存在手机里"), result.detail)
         } catch {
             state = .failed(error.localizedDescription)
         }
+    }
+
+    nonisolated private static func write(_ note: SharedNote) throws -> NoteWriter.Result {
+        // A big WhatsApp export: keep the .zip as it is; the app unpacks it.
+        if let zip = note.files.first(where: { $0.pathExtension.lowercased() == "zip" }),
+           WhatsAppArchive.fileSize(zip) > WhatsAppArchive.bigZipBytes,
+           let chat = try? ZipReader(url: zip),
+           chat.entries.contains(where: { WhatsAppArchive.isChatText($0.fileName) }) {
+            return try WhatsAppWriter.writeZip(zip)
+        }
+        let staged: WhatsAppArchive.Staged?
+        do {
+            staged = try autoreleasepool { try WhatsAppArchive.stage(files: note.files, in: FileManager.default.temporaryDirectory) }
+        } catch {
+            throw ShareError("这个 WhatsApp 导出档打不开：\(error.localizedDescription)")
+        }
+        return try staged.map { try WhatsAppWriter.write($0) } ?? NoteWriter.write(note)
     }
 }
 
@@ -85,7 +97,7 @@ struct ShareCard: View {
 }
 
 /// What was shared: text pieces and file copies (in a temp folder of the extension).
-struct SharedNote {
+struct SharedNote: Sendable {
     var texts: [String] = []
     var files: [URL] = []
 }
@@ -167,7 +179,7 @@ struct ShareError: LocalizedError {
 enum NoteWriter {
     static let group = "group.com.lonnypang.ssdbackup"
 
-    struct Result { let onSSD: Bool; let detail: String }
+    struct Result: Sendable { let onSSD: Bool; let detail: String }
 
     /// The SSD folder for this phone's account, while the drive can be opened from here.
     /// Call `stop` when done writing.
@@ -299,5 +311,47 @@ enum WhatsAppWriter {
         try WhatsAppArchive.merge(chat.folder, into: dest)
         let who = accountName.map { String(localized: "「\($0)」的") } ?? ""
         return NoteWriter.Result(onSSD: false, detail: String(localized: "SSD 现在连不上。下次插上 SSD 并打开 CopyCat SSD，会自动搬进\(who) WhatsApp 资料夹。") + "\n" + counts)
+    }
+
+    /// A big export: the .zip itself goes into `<account>/WhatsApp/` (or the inbox), streamed,
+    /// with no unzipping here. The app's WhatsApp tab unpacks it into the chat's folder.
+    static func writeZip(_ zip: URL) throws -> NoteWriter.Result {
+        let fm = FileManager.default
+        let defaults = UserDefaults(suiteName: NoteWriter.group)
+        let account = defaults?.string(forKey: "myFolder")
+        let accountName = defaults?.string(forKey: "myName")
+        defer { try? fm.removeItem(at: zip) }   // the extension's temp copy
+        let mb = max(1, Int((Double(WhatsAppArchive.fileSize(zip)) / 1_048_576).rounded()))
+        let name = WhatsAppArchive.chatName(fromFileName: zip.lastPathComponent) ?? zip.deletingPathExtension().lastPathComponent
+
+        func copy(into dir: URL) throws {
+            try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+            let dest = Collector.unique(dir.appendingPathComponent(zip.lastPathComponent))
+            let part = dest.appendingPathExtension("part")
+            try? fm.removeItem(at: part)
+            do {
+                try fm.copyItem(at: zip, to: part)
+                try fm.moveItem(at: part, to: dest)
+            } catch {
+                try? fm.removeItem(at: part)
+                throw error
+            }
+        }
+
+        if let ssd = NoteWriter.openSSD() {
+            defer { ssd.stop() }
+            if (try? copy(into: ssd.account.appendingPathComponent(WhatsAppArchive.kind, isDirectory: true))) != nil {
+                return NoteWriter.Result(onSSD: true, detail: String(localized: "「\(name)」\(mb) MB。打开 CopyCat SSD 的 WhatsApp 页，会自动解压。"))
+            }
+        }
+
+        guard let container = fm.containerURL(forSecurityApplicationGroupIdentifier: NoteWriter.group) else {
+            throw ShareError("打不开 CopyCat SSD 的资料夹")
+        }
+        try copy(into: container.appendingPathComponent("Inbox", isDirectory: true)
+            .appendingPathComponent(account ?? "_", isDirectory: true)
+            .appendingPathComponent(WhatsAppArchive.kind, isDirectory: true))
+        let who = accountName.map { String(localized: "「\($0)」的") } ?? ""
+        return NoteWriter.Result(onSSD: false, detail: String(localized: "SSD 现在连不上。下次插上 SSD 并打开 CopyCat SSD，会自动搬进\(who) WhatsApp 资料夹并解压。") + "\n\(mb) MB")
     }
 }

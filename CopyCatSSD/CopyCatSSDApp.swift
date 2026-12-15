@@ -103,8 +103,13 @@ struct RootView: View {
     private func driveChanged() {
         accounts.load(root: drive.availableURL)
         if let root = drive.availableURL {
-            let moved = SharedInbox.flush(root: root, myFolder: accounts.me?.folder)
-            if moved > 0 { inboxToast = String(localized: "已把分享的 \(moved) 项存进 SSD") }
+            // Off the main thread: a big WhatsApp export can take a while to copy, and a
+            // frozen app on return from the background gets killed by iOS.
+            let me = accounts.me?.folder
+            Task {
+                let moved = await Task.detached(priority: .userInitiated) { SharedInbox.flush(root: root, myFolder: me) }.value
+                if moved > 0 { inboxToast = String(localized: "已把分享的 \(moved) 项存进 SSD") }
+            }
         }
         engine.refreshCounts(root: accounts.myFolder)
         Task { await library.reload(root: accounts.viewingFolder) }

@@ -167,7 +167,7 @@ enum WhatsAppArchive {
             for e in files {
                 let dest = out.appendingPathComponent(e.name == text.name ? chatFile : e.fileName)
                 if fm.fileExists(atPath: dest.path) { continue }
-                try zip.extract(e, to: dest)
+                try autoreleasepool { try zip.extract(e, to: dest) }
                 if e.name != text.name { media.append(dest) }
             }
             chatText = out.appendingPathComponent(chatFile)
@@ -238,6 +238,56 @@ enum WhatsAppArchive {
             try fm.moveItem(at: part, to: target)
         }
         return Merged(added: added, replacedChat: replacedChat)
+    }
+
+    /// Exports bigger than this are not unzipped inside the share extension (little memory,
+    /// little time, and it would need two extra copies on the phone). The .zip is saved as it
+    /// is, and the app unpacks it with `unpackZips` the next time it opens the drive.
+    static let bigZipBytes: Int64 = 100 * 1024 * 1024
+
+    static func fileSize(_ url: URL) -> Int64 {
+        (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? NSNumber)?.int64Value ?? 0
+    }
+
+    private static let unpackLock = NSLock()
+
+    /// Unpacks every WhatsApp export .zip lying in `base` (`<account>/WhatsApp/`) into its
+    /// chat folder, like a share would, then keeps the .zip in that chat's "Earlier exports/".
+    /// A .zip that is not a chat export is left alone; one that fails stays for the next try.
+    /// Returns how many chats were unpacked.
+    @discardableResult
+    static func unpackZips(in base: URL) -> Int {
+        guard unpackLock.try() else { return 0 }   // already running (another reload)
+        defer { unpackLock.unlock() }
+        let fm = FileManager.default
+        guard let items = try? fm.contentsOfDirectory(at: base, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]) else { return 0 }
+        let work = base.appendingPathComponent(".unpacking", isDirectory: true)   // hidden: scans skip it
+        var done = 0
+        for zip in items where zip.pathExtension.lowercased() == "zip" {
+            try? fm.removeItem(at: work)   // a half-unpacked leftover from an interrupted try
+            do {
+                guard let staged = try autoreleasepool(invoking: { try stage(files: [zip], in: work) }) else { continue }
+                let dest = base.appendingPathComponent(staged.name, isDirectory: true)
+                if fm.fileExists(atPath: dest.path) {
+                    try merge(staged.folder, into: dest)
+                } else {
+                    try fm.moveItem(at: staged.folder, to: dest)   // same drive: instant
+                }
+                let earlier = dest.appendingPathComponent(earlierFolder, isDirectory: true)
+                try fm.createDirectory(at: earlier, withIntermediateDirectories: true)
+                var keep = earlier.appendingPathComponent(zip.lastPathComponent)
+                var n = 2
+                while fm.fileExists(atPath: keep.path) {
+                    keep = earlier.appendingPathComponent("\(zip.deletingPathExtension().lastPathComponent) \(n).zip"); n += 1
+                }
+                try fm.moveItem(at: zip, to: keep)
+                done += 1
+            } catch {
+                // Leave the .zip where it is; the next reload tries again.
+            }
+        }
+        try? fm.removeItem(at: work)
+        return done
     }
 
     private static func sameSize(_ a: URL, _ b: URL) -> Bool {
