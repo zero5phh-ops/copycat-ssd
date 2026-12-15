@@ -205,6 +205,23 @@
         }
       }
     },
+    "SSD 上还没有这类备份。先在上面按「导出」做一次。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No backups of this kind on the SSD yet. Use “Export” on the Backup page first."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSD 上还没有这类备份。先在上面按「导出」做一次。"
+          }
+        }
+      }
+    },
     "SSD 断开了，已停止。插回去再按「开始备份」，会从断开的地方接着做。": {
       "extractionState": "manual",
       "localizations": {
@@ -375,6 +392,23 @@
         }
       }
     },
+    "✅ 已恢复 %lld 项，跳过 %lld 项（手机上已有）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "✅ Restored %1$lld items, skipped %2$lld (already on the phone)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "✅ 已恢复 %lld 项，跳过 %lld 项（手机上已有）"
+          }
+        }
+      }
+    },
     "✅ 已恢复到手机相簿": {
       "extractionState": "manual",
       "localizations": {
@@ -388,6 +422,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "✅ 已恢复到手机相簿"
+          }
+        }
+      }
+    },
+    "✅ 这 %lld 项手机上都有了": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "✅ All %lld items are already on the phone"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "✅ 这 %lld 项手机上都有了"
+          }
+        }
+      }
+    },
+    "「%@」共 %lld 项。手机上已经有的会自动跳过，不会重复。恢复时请留在这个画面。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” has %2$lld items. Anything already on the phone is skipped, so nothing is doubled. Stay on this screen while restoring."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」共 %lld 项。手机上已经有的会自动跳过，不会重复。恢复时请留在这个画面。"
           }
         }
       }
@@ -456,6 +524,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "亮度"
+          }
+        }
+      }
+    },
+    "从 SSD 导入回手机": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import from SSD to Phone"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从 SSD 导入回手机"
           }
         }
       }
@@ -575,6 +660,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "全部"
+          }
+        }
+      }
+    },
+    "全部恢复到手机相簿": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore All to Photos"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部恢复到手机相簿"
           }
         }
       }
@@ -1106,6 +1208,91 @@
         }
       }
     },
+    "导入「%@」": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import “%@”"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入「%@」"
+          }
+        }
+      }
+    },
+    "导入中…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importing…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入中…"
+          }
+        }
+      }
+    },
+    "导入提醒事项": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import Reminders"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入提醒事项"
+          }
+        }
+      }
+    },
+    "导入日历": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import Calendar"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入日历"
+          }
+        }
+      }
+    },
+    "导入联系人": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import Contacts"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入联系人"
+          }
+        }
+      }
+    },
     "导出中…": {
       "extractionState": "manual",
       "localizations": {
@@ -1344,6 +1531,23 @@
         }
       }
     },
+    "恢复 %lld 项": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore %lld Items"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复 %lld 项"
+          }
+        }
+      }
+    },
     "恢复中 %lld / %lld": {
       "extractionState": "manual",
       "localizations": {
@@ -1412,6 +1616,23 @@
         }
       }
     },
+    "恢复某个月到手机相簿": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore a Month to Photos"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复某个月到手机相簿"
+          }
+        }
+      }
+    },
     "或输入密码": {
       "extractionState": "manual",
       "localizations": {
@@ -1425,6 +1646,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "或输入密码"
+          }
+        }
+      }
+    },
+    "手机上已经有的会自动跳过，可以放心重复导入。SSD 上的档案不会被改动。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anything already on the phone is skipped, so importing twice is safe. Files on the SSD are never changed."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手机上已经有的会自动跳过，可以放心重复导入。SSD 上的档案不会被改动。"
           }
         }
       }
@@ -1476,6 +1714,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "打开 %@ 的相簿"
+          }
+        }
+      }
+    },
+    "把这份备份写回手机。手机上已经有的会跳过。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Writes this backup back to the phone. Anything already there is skipped."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把这份备份写回手机。手机上已经有的会跳过。"
           }
         }
       }
@@ -1544,6 +1799,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "提醒事项 %lld 个（未完成 %lld）→ Reminders/reminders-%@.ics + .csv"
+          }
+        }
+      }
+    },
+    "提醒事项：新增 %lld 个，跳过 %lld 个（手机上已有）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reminders: %1$lld added, %2$lld skipped (already on the phone)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提醒事项：新增 %lld 个，跳过 %lld 个（手机上已有）"
           }
         }
       }
@@ -1650,6 +1922,40 @@
         }
       }
     },
+    "日历：新增 %lld 个，跳过 %lld 个（手机上已有）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calendar: %1$lld added, %2$lld skipped (already on the phone)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日历：新增 %lld 个，跳过 %lld 个（手机上已有）"
+          }
+        }
+      }
+    },
+    "日历：新增 %lld 个，跳过 %lld 个（手机上已有），生日/假期等订阅日历 %lld 个不用导入": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calendar: %1$lld added, %2$lld skipped (already on the phone); %3$lld from subscribed calendars (birthdays, holidays) left out"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日历：新增 %lld 个，跳过 %lld 个（手机上已有），生日/假期等订阅日历 %lld 个不用导入"
+          }
+        }
+      }
+    },
     "是": {
       "extractionState": "manual",
       "localizations": {
@@ -1731,6 +2037,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在对照 SSD 上的记录…"
+          }
+        }
+      }
+    },
+    "正在对照手机相簿…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking against Photos…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在对照手机相簿…"
           }
         }
       }
@@ -1939,6 +2262,23 @@
         }
       }
     },
+    "照片和视频：到「相簿」→ 右上角 ⋯ → 恢复到手机相簿。备忘录没法导入：iPhone 不允许 app 写进备忘录。手机上已经有的都会自动跳过，SSD 上的档案不会被改动。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos and videos: Album → ⋯ (top right) → Restore to Photos. Notes can't be imported: iPhone doesn't let apps write into Notes. Anything already on the phone is skipped; files on the SSD are never changed."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "照片和视频：到「相簿」→ 右上角 ⋯ → 恢复到手机相簿。备忘录没法导入：iPhone 不允许 app 写进备忘录。手机上已经有的都会自动跳过，SSD 上的档案不会被改动。"
+          }
+        }
+      }
+    },
     "用%@打开": {
       "extractionState": "manual",
       "localizations": {
@@ -2020,6 +2360,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "联系人 %lld 个 → Contacts/%@"
+          }
+        }
+      }
+    },
+    "联系人：新增 %lld 个，跳过 %lld 个（手机上已有）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contacts: %1$lld added, %2$lld skipped (already on the phone)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "联系人：新增 %lld 个，跳过 %lld 个（手机上已有）"
           }
         }
       }
@@ -2360,6 +2717,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "这台手机还没选账号。"
+          }
+        }
+      }
+    },
+    "选一份备份（最新的在最上面）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a backup (newest first)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选一份备份（最新的在最上面）"
           }
         }
       }

@@ -24,13 +24,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Exports your calendar events as an .ics file to your SSD."
+            "value": "Exports your calendar events as an .ics file to your SSD, and imports them back from it."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "把日历事件导出成 .ics 档存到你的 SSD。"
+            "value": "把日历事件导出成 .ics 档存到你的 SSD，也可以从 SSD 导入回手机。"
           }
         }
       }
@@ -41,13 +41,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Exports your contacts as a .vcf file to your SSD."
+            "value": "Exports your contacts as a .vcf file to your SSD, and imports them back from it."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "把联系人导出成 .vcf 档存到你的 SSD。"
+            "value": "把联系人导出成 .vcf 档存到你的 SSD，也可以从 SSD 导入回手机。"
           }
         }
       }
@@ -75,13 +75,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Backs up the original photos and videos to your SSD."
+            "value": "Backs up the original photos and videos to your SSD, and restores them back from it."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "把照片和视频的原档备份到你的 SSD。"
+            "value": "把照片和视频的原档备份到你的 SSD，也可以从 SSD 恢复回手机。"
           }
         }
       }
@@ -92,13 +92,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Exports your reminders to your SSD."
+            "value": "Exports your reminders to your SSD, and imports them back from it."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "把提醒事项导出到你的 SSD。"
+            "value": "把提醒事项导出到你的 SSD，也可以从 SSD 导入回手机。"
           }
         }
       }

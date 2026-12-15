@@ -151,6 +151,10 @@ enum ICSWriter {
             if let notes = e.notes, !notes.isEmpty { lines.append("DESCRIPTION:" + escape(notes)) }
             if let url = e.url { lines.append("URL:" + escape(url.absoluteString)) }
             if let calTitle = e.calendar?.title { lines.append("CATEGORIES:" + escape(calTitle)) }
+            // Birthdays / holidays / subscriptions come back by themselves; the import skips these.
+            if let c = e.calendar, c.type == .birthday || c.type == .subscription || !c.allowsContentModifications {
+                lines.append("X-COPYCAT-READONLY:1")
+            }
             lines.append("END:VEVENT")
         }
         lines.append("END:VCALENDAR")

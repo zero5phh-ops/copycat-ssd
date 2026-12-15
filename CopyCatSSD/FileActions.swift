@@ -95,6 +95,57 @@ enum FileActions {
         return done
     }
 
+    /// The items that are NOT on this phone yet, so a bulk restore never makes doubles.
+    /// Two checks: the backup record (photo still on the phone it was backed up from),
+    /// then name + date against every photo in the library (a new phone, or one that
+    /// was restored before).
+    static func notOnPhone(_ items: [LibItem], root: URL) async throws -> [LibItem] {
+        let status = await PHPhotoLibrary.requestAuthorization(for: .readWrite)
+        guard status == .authorized || status == .limited else {
+            throw SimpleError("没有照片权限：设置 → CopyCat SSD → 照片 → 完全访问")
+        }
+        return await Task.detached(priority: .userInitiated) { () -> [LibItem] in
+            func norm(_ s: String) -> String { s.hasPrefix("/") ? String(s.dropFirst()) : s }
+            // 1. backup record: file → asset id
+            var idForFile: [String: String] = [:]
+            let tsv = root.appendingPathComponent(Manifest.folderName).appendingPathComponent("done.tsv")
+            if let text = try? String(contentsOf: tsv, encoding: .utf8) {
+                for line in text.split(whereSeparator: \.isNewline) {
+                    let cols = line.split(separator: "\t", maxSplits: 1).map(String.init)
+                    guard cols.count == 2 else { continue }
+                    for f in cols[1].split(separator: "|") { idForFile[norm(String(f))] = cols[0] }
+                }
+            }
+            let ids = Array(Set(items.compactMap { idForFile[norm($0.id)] }))
+            var present = Set<String>()
+            if !ids.isEmpty {
+                PHAsset.fetchAssets(withLocalIdentifiers: ids, options: nil).enumerateObjects { a, _, _ in present.insert(a.localIdentifier) }
+            }
+            var rest = items.filter { idForFile[norm($0.id)].map { !present.contains($0) } ?? true }
+            guard !rest.isEmpty else { return [] }
+
+            // 2. same file name and the same size (exact: a restored photo is this very
+            //    file), or the same name taken within a day and a half (EXIF time zones drift)
+            let wanted = Set(rest.map { $0.name.lowercased() })
+            var onPhone: [String: [(size: Int64?, date: Date)]] = [:]
+            let all = PHAsset.fetchAssets(with: nil)
+            all.enumerateObjects { a, _, _ in
+                for r in PHAssetResource.assetResources(for: a) where [.photo, .video].contains(r.type) {
+                    let n = r.originalFilename.lowercased()
+                    if wanted.contains(n) {
+                        onPhone[n, default: []].append((BackupEngine.knownSize(r), a.creationDate ?? .distantPast))
+                    }
+                }
+            }
+            rest.removeAll { item in
+                (onPhone[item.name.lowercased()] ?? []).contains {
+                    $0.size == item.size || abs($0.date.timeIntervalSince(item.date)) < 36 * 3600
+                }
+            }
+            return rest
+        }.value
+    }
+
     /// Photos takes the date from EXIF when it is there; only files without one
     /// (screenshots, some PNGs) get the file's date.
     static func imageHasDate(_ url: URL) -> Bool {

@@ -12,6 +12,8 @@ struct BackupView: View {
     @State private var pickError: String?
     @State private var extrasBusy = false
     @State private var extrasLines: [String] = []
+    @State private var importKind: ExtrasImporter.Kind?
+    @State private var importLines: [String] = []
 
     var body: some View {
         ScrollView {
@@ -26,6 +28,7 @@ struct BackupView: View {
                     Text(message).font(.subheadline).foregroundStyle(Theme.ink).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
                 }
                 extrasCard
+                importCard
                 if !engine.errors.isEmpty { errorsCard }
                 Label("在手机删掉的照片，SSD 里永远保留", systemImage: "lock.fill")
                     .font(.footnote.weight(.medium))
@@ -44,6 +47,11 @@ struct BackupView: View {
         .foregroundStyle(Theme.ink)
         .onAppear { engine.refreshCounts(root: accounts.myFolder) }
         .sheet(isPresented: $showSetup) { AccountSetupView() }
+        .sheet(item: $importKind) { kind in
+            if let root = accounts.myFolder {
+                ImportSheet(kind: kind, root: root) { line in importLines.append(line) }
+            }
+        }
         .fileImporter(isPresented: $picking, allowedContentTypes: [.folder]) { result in
             switch result {
             case .success(let url):
@@ -250,6 +258,34 @@ struct BackupView: View {
             }
         }
         .disabled(accounts.myFolder == nil || engine.phase != .idle || extrasBusy)
+    }
+
+    private var importCard: some View {
+        CardBox {
+            Text("从 SSD 导入回手机").font(.system(size: 15, weight: .bold)).foregroundStyle(Theme.ink)
+            importRow("person.crop.circle", "导入联系人", .contacts)
+            Divider()
+            importRow("calendar", "导入日历", .calendar)
+            Divider()
+            importRow("checklist", "导入提醒事项", .reminders)
+            ForEach(Array(importLines.enumerated()), id: \.offset) { _, line in
+                Text(line).font(.footnote).foregroundStyle(Theme.sub)
+            }
+            Text("照片和视频：到「相簿」→ 右上角 ⋯ → 恢复到手机相簿。备忘录没法导入：iPhone 不允许 app 写进备忘录。手机上已经有的都会自动跳过，SSD 上的档案不会被改动。")
+                .font(.caption).foregroundStyle(Theme.sub)
+        }
+        .disabled(accounts.myFolder == nil || engine.phase != .idle || extrasBusy)
+    }
+
+    private func importRow(_ icon: String, _ title: LocalizedStringKey, _ kind: ExtrasImporter.Kind) -> some View {
+        Button { importKind = kind } label: {
+            HStack {
+                Image(systemName: icon).foregroundStyle(Theme.orange).frame(width: 24)
+                Text(title).font(.system(size: 15, weight: .medium)).foregroundStyle(Theme.ink)
+                Spacer()
+                Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Theme.sub)
+            }
+        }
     }
 
     private func extraRow(_ icon: String, _ title: LocalizedStringKey, _ ext: String, job: @escaping (URL) async throws -> String) -> some View {

@@ -21,7 +21,11 @@ Free, no ads, no account, no tracking, nothing leaves your phone except to your 
   Text becomes a `.txt`; a note with pictures becomes a folder with `note.txt` and the pictures.
 - **Never deletes**: deleting a photo on the phone never removes it from the SSD.
 - **Album**: browse the SSD by month, pinch to change the grid like Photos, full-screen viewer with pinch zoom.
-- **Restore** chosen photos/videos into the Photos app, **duplicate**, simple **colour adjust** (saved as a new file).
+- **Restore** chosen photos/videos, a whole month or everything into the Photos app (anything already on the phone is skipped),
+  **duplicate**, simple **colour adjust** (saved as a new file).
+- **Import back**: contacts, calendar and reminders from a backup on the SSD into the phone (new phone, or after a mistake).
+  Anything already on the phone is skipped, so importing twice is safe. Notes can't be imported: iOS doesn't let apps write to Notes.
+- **English and Chinese**: follows the phone's language.
 - **Several phones, one SSD**: each person gets their own folder, opened with Face ID or a password;
   on someone else's phone you can open your album with your password and copy photos into their Photos app.
   The password only locks the app, the files themselves are not encrypted.

@@ -19,6 +19,13 @@ struct GalleryView: View {
     @GestureState private var pinch: CGFloat = 1
     @State private var anchorID: String?
     @State private var levelHint: String?
+    @State private var bulk: BulkRestore?
+
+    struct BulkRestore: Identifiable {
+        let id = UUID()
+        let label: String
+        let items: [LibItem]
+    }
 
     /// Zoom levels, like the Photos app: pinch out = bigger, pinch in = more per row.
     static let levels = [2, 3, 5, 7, 11]
@@ -129,6 +136,13 @@ struct GalleryView: View {
         .sheet(item: $shareURLs) { bundle in
             ShareSheet(urls: bundle.urls).presentationDetents([.medium, .large])
         }
+        .confirmationDialog("恢复到手机相簿", isPresented: Binding(get: { bulk != nil }, set: { if !$0 { bulk = nil } }),
+                            titleVisibility: .visible, presenting: bulk) { b in
+            Button("恢复 \(b.items.count) 项") { Task { await restoreBulk(b) } }
+            Button("取消", role: .cancel) {}
+        } message: { b in
+            Text("「\(b.label)」共 \(b.items.count) 项。手机上已经有的会自动跳过，不会重复。恢复时请留在这个画面。")
+        }
     }
 
     // MARK: Parts
@@ -139,6 +153,19 @@ struct GalleryView: View {
                 Text(selecting ? "已选 \(selected.count) 项" : "相簿")
                     .font(.system(size: selecting ? 28 : 32, weight: .bold))
                 Spacer()
+                if accounts.viewingFolder != nil && library.total > 0 && !selecting {
+                    Menu {
+                        Button { askBulk(nil) } label: { Label("全部恢复到手机相簿", systemImage: "arrow.uturn.backward") }
+                        Menu("恢复某个月到手机相簿") {
+                            ForEach(library.groups) { g in Button(g.title) { askBulk(g) } }
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis.circle").font(.system(size: 21))
+                    }
+                    .foregroundStyle(Theme.orange)
+                    .disabled(busy != nil)
+                    .padding(.trailing, 8)
+                }
                 if accounts.viewingFolder != nil && library.total > 0 {
                     Button(selecting ? "取消" : "选择") {
                         selecting.toggle()
@@ -243,6 +270,33 @@ struct GalleryView: View {
             toast = "❌ " + error.localizedDescription
         }
         busy = nil
+    }
+
+    private func askBulk(_ group: MonthGroup?) {
+        // An "_edited" file is the edited look of a photo that is restored anyway.
+        let items = (group?.items ?? library.groups.flatMap(\.items)).filter { $0.tag != .edited }
+        guard !items.isEmpty else { return }
+        bulk = BulkRestore(label: group?.title ?? String(localized: "全部"), items: items)
+    }
+
+    private func restoreBulk(_ b: BulkRestore) async {
+        guard let root = library.root else { return }
+        busy = String(localized: "正在对照手机相簿…")
+        UIApplication.shared.isIdleTimerDisabled = true
+        defer { UIApplication.shared.isIdleTimerDisabled = false; busy = nil }
+        do {
+            let todo = try await FileActions.notOnPhone(b.items, root: root)
+            let skipped = b.items.count - todo.count
+            guard !todo.isEmpty else {
+                toast = String(localized: "✅ 这 \(b.items.count) 项手机上都有了")
+                return
+            }
+            busy = String(localized: "恢复中 \(0) / \(todo.count)")
+            let n = try await FileActions.restore(todo) { done in busy = String(localized: "恢复中 \(done) / \(todo.count)") }
+            toast = String(localized: "✅ 已恢复 \(n) 项，跳过 \(skipped) 项（手机上已有）")
+        } catch {
+            toast = "❌ " + error.localizedDescription
+        }
     }
 
     private func duplicateSelected() async {
