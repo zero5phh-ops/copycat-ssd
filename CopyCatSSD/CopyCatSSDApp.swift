@@ -57,7 +57,7 @@ struct RootView: View {
         }
         .onChange(of: scenePhase) { _, phase in
             // Leaving the app locks every album again.
-            if phase == .background { accounts.lockAll() }
+            if phase == .background { accounts.lockAll(); Vault.shared.lockAll() }
             if phase == .active { accounts.refreshBiometry() }
             if phase == .active, engine.phase == .idle {
                 drive.refresh()

@@ -581,6 +581,23 @@
         }
       }
     },
+    "iPhone 不让别的 App 读「密码」App。请在 Mac 的「密码」App：文件 → 导出所有密码…，把 CSV 放到 iCloud 云盘或用隔空投送传到手机，再在这里导入。导入后它会加密存进 SSD；原来的 CSV 没加密，记得删掉。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone doesn’t let other apps read the Passwords app. In Passwords on a Mac choose File → Export All Passwords…, put the CSV in iCloud Drive or AirDrop it to the phone, then import it here. It is stored encrypted on the SSD; the original CSV is not encrypted, so delete it afterwards."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone 不让别的 App 读「密码」App。请在 Mac 的「密码」App：文件 → 导出所有密码…，把 CSV 放到 iCloud 云盘或用隔空投送传到手机，再在这里导入。导入后它会加密存进 SSD；原来的 CSV 没加密，记得删掉。"
+          }
+        }
+      }
+    },
     "iPhone 备份": {
       "extractionState": "manual",
       "localizations": {
@@ -615,6 +632,23 @@
         }
       }
     },
+    "⚠️ 「%@」备份到一半保险箱锁上了，下次会重做": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⚠️ The vault locked while backing up “%@”; it will be redone next time"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⚠️ 「%@」备份到一半保险箱锁上了，下次会重做"
+          }
+        }
+      }
+    },
     "⚠️ 文件「%@」新存 %lld 个，%lld 个失败（下次会再试）": {
       "extractionState": "manual",
       "localizations": {
@@ -645,6 +679,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "⚠️ 目前只允许访问「部分照片」，只会备份你选过的。要全部备份：设置 → CopyCat SSD → 照片 → 完全访问。"
+          }
+        }
+      }
+    },
+    "⚠️ 🔒 文件「%@」新存 %lld 个，%lld 个失败（下次会再试）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⚠️ 🔒 Files “%1$@”: %2$lld new, %3$lld failed (tried again next time)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⚠️ 🔒 文件「%@」新存 %lld 个，%lld 个失败（下次会再试）"
+          }
+        }
+      }
+    },
+    "✅ %lld 个密码已加密存进 SSD。原来的 CSV「%@」没加密，请到「文件」或 Mac 上删掉它。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "✅ %1$lld passwords saved encrypted on the SSD. The original CSV “%2$@” is not encrypted — delete it in Files or on the Mac."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "✅ %lld 个密码已加密存进 SSD。原来的 CSV「%@」没加密，请到「文件」或 Mac 上删掉它。"
+          }
+        }
+      }
+    },
+    "✅ %lld 个密码，跟上次一样，不用再存": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "✅ %lld passwords, same as last time — nothing new to save"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "✅ %lld 个密码，跟上次一样，不用再存"
           }
         }
       }
@@ -853,6 +938,40 @@
         }
       }
     },
+    "✅ 🔒 文件「%@」%lld 个，都备份过了": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "✅ 🔒 Files “%1$@”: all %2$lld already backed up"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "✅ 🔒 文件「%@」%lld 个，都备份过了"
+          }
+        }
+      }
+    },
+    "✅ 🔒 文件「%@」加密新存 %lld 个（%@）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "✅ 🔒 Files “%1$@”: %2$lld new, encrypted (%3$@)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "✅ 🔒 文件「%@」加密新存 %lld 个（%@）"
+          }
+        }
+      }
+    },
     "❌ 「%@」找不到了，请在「一起备份」里重新添加": {
       "extractionState": "manual",
       "localizations": {
@@ -883,6 +1002,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "❌ 「%@」读不到，请在「一起备份」里重新添加"
+          }
+        }
+      }
+    },
+    "❌ 这个文件不是密码导出的 CSV（要有 Password 一栏）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "❌ This isn’t a password export CSV (it needs a Password column)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "❌ 这个文件不是密码导出的 CSV（要有 Password 一栏）"
           }
         }
       }
@@ -1159,6 +1295,176 @@
         }
       }
     },
+    "保险箱": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vault"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保险箱"
+          }
+        }
+      }
+    },
+    "保险箱密码": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vault password"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保险箱密码"
+          }
+        }
+      }
+    },
+    "保险箱密码至少 6 个字": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The vault password needs at least 6 characters"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保险箱密码至少 6 个字"
+          }
+        }
+      }
+    },
+    "保险箱密码（至少 6 个字）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vault password (at least 6 characters)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保险箱密码（至少 6 个字）"
+          }
+        }
+      }
+    },
+    "保险箱已锁上": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vault Locked"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保险箱已锁上"
+          }
+        }
+      }
+    },
+    "保险箱的 vault.json 坏了": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The vault’s vault.json is damaged"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保险箱的 vault.json 坏了"
+          }
+        }
+      }
+    },
+    "保险箱里的东西都会加密（AES-256）。SSD 被别人拿走，没有这个密码也打不开。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything in the vault is encrypted (AES-256). If someone takes the SSD, they can’t open it without this password."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保险箱里的东西都会加密（AES-256）。SSD 被别人拿走，没有这个密码也打不开。"
+          }
+        }
+      }
+    },
+    "保险箱里的档案不完整": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A file in the vault is incomplete"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保险箱里的档案不完整"
+          }
+        }
+      }
+    },
+    "保险箱里的档案坏了": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A file in the vault is damaged"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保险箱里的档案坏了"
+          }
+        }
+      }
+    },
+    "保险箱锁着": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The vault is locked"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保险箱锁着"
+          }
+        }
+      }
+    },
     "停止": {
       "extractionState": "manual",
       "localizations": {
@@ -1206,6 +1512,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "先到「备份」选择 SSD 上的资料夹"
+          }
+        }
+      }
+    },
+    "先到「资料」→「保险箱」设一个保险箱密码，再回来把资料夹锁上。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First set a vault password in Data → Vault, then come back and lock the folder."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先到「资料」→「保险箱」设一个保险箱密码，再回来把资料夹锁上。"
           }
         }
       }
@@ -1397,6 +1720,23 @@
         }
       }
     },
+    "再输入一次": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter it again"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再输入一次"
+          }
+        }
+      }
+    },
     "再输入一次密码": {
       "extractionState": "manual",
       "localizations": {
@@ -1410,6 +1750,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "再输入一次密码"
+          }
+        }
+      }
+    },
+    "写不进 SSD": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can’t write to the SSD"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "写不进 SSD"
           }
         }
       }
@@ -1465,6 +1822,23 @@
         }
       }
     },
+    "分享（解密后）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share (decrypted)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分享（解密后）"
+          }
+        }
+      }
+    },
     "列表": {
       "extractionState": "manual",
       "localizations": {
@@ -1512,6 +1886,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "副本"
+          }
+        }
+      }
+    },
+    "加密的资料夹": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encrypted Folders"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加密的资料夹"
           }
         }
       }
@@ -1648,6 +2039,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "只有照片和视频"
+          }
+        }
+      }
+    },
+    "可以放：从 Mac「密码」App 导出的密码，和你选择加密的资料夹。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It holds passwords exported from the Mac Passwords app, and any folders you choose to encrypt."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可以放：从 Mac「密码」App 导出的密码，和你选择加密的资料夹。"
           }
         }
       }
@@ -1958,6 +2366,23 @@
         }
       }
     },
+    "好": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "好"
+          }
+        }
+      }
+    },
     "存到手机「文件」": {
       "extractionState": "manual",
       "localizations": {
@@ -2111,6 +2536,23 @@
         }
       }
     },
+    "密码和加密资料夹：设一个保险箱密码就能用": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passwords and encrypted folders — set a vault password to start"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "密码和加密资料夹：设一个保险箱密码就能用"
+          }
+        }
+      }
+    },
     "密码至少 4 个字": {
       "extractionState": "manual",
       "localizations": {
@@ -2124,6 +2566,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "密码至少 4 个字"
+          }
+        }
+      }
+    },
+    "密码（%lld）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passwords (%lld)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "密码（%lld）"
           }
         }
       }
@@ -2196,6 +2655,23 @@
         }
       }
     },
+    "导入密码 CSV": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import Passwords CSV"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入密码 CSV"
+          }
+        }
+      }
+    },
     "导入提醒事项": {
       "extractionState": "manual",
       "localizations": {
@@ -2230,6 +2706,23 @@
         }
       }
     },
+    "导入的版本": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imported version"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入的版本"
+          }
+        }
+      }
+    },
     "导入联系人": {
       "extractionState": "manual",
       "localizations": {
@@ -2243,6 +2736,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "导入联系人"
+          }
+        }
+      }
+    },
+    "导出": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出"
           }
         }
       }
@@ -2294,6 +2804,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "导出日历"
+          }
+        }
+      }
+    },
+    "导出没加密的 CSV？": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export an unencrypted CSV?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出没加密的 CSV？"
           }
         }
       }
@@ -2366,6 +2893,23 @@
         }
       }
     },
+    "已复制「%@」，1 分钟后自动清除": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied “%@”; cleared automatically after 1 minute"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已复制「%@」，1 分钟后自动清除"
+          }
+        }
+      }
+    },
     "已完成": {
       "extractionState": "manual",
       "localizations": {
@@ -2379,6 +2923,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "已完成"
+          }
+        }
+      }
+    },
+    "已打开": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已打开"
           }
         }
       }
@@ -2464,6 +3025,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "已锁上"
+          }
+        }
+      }
+    },
+    "建立保险箱": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create Vault"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建立保险箱"
           }
         }
       }
@@ -2689,6 +3267,23 @@
         }
       }
     },
+    "我明白：忘记这个密码，保险箱就永远打不开，连开发者也救不回来。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I understand: if I forget this password the vault can never be opened — not even the developer can recover it."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我明白：忘记这个密码，保险箱就永远打不开，连开发者也救不回来。"
+          }
+        }
+      }
+    },
     "我的 iPhone": {
       "extractionState": "manual",
       "localizations": {
@@ -2859,6 +3454,23 @@
         }
       }
     },
+    "打开保险箱": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the vault"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开保险箱"
+          }
+        }
+      }
+    },
     "把 WhatsApp 聊天存到 SSD": {
       "extractionState": "manual",
       "localizations": {
@@ -2906,6 +3518,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "指纹解锁"
+          }
+        }
+      }
+    },
+    "按 🔒 = 这个资料夹加密存进「保险箱」，只有输入保险箱密码（或面容 ID）才看得到；之前已经存成普通文件的不会删。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap 🔒 to back this folder up encrypted into the Vault, readable only with the vault password (or Face ID). Plain copies saved earlier are not deleted."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按 🔒 = 这个资料夹加密存进「保险箱」，只有输入保险箱密码（或面容 ID）才看得到；之前已经存成普通文件的不会删。"
           }
         }
       }
@@ -3233,6 +3862,23 @@
         }
       }
     },
+    "搜索网站或用户名": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search websites or user names"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索网站或用户名"
+          }
+        }
+      }
+    },
     "文件": {
       "extractionState": "manual",
       "localizations": {
@@ -3505,6 +4151,23 @@
         }
       }
     },
+    "最近导入：%@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last imported: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近导入：%@"
+          }
+        }
+      }
+    },
     "月": {
       "extractionState": "manual",
       "localizations": {
@@ -3518,6 +4181,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "月"
+          }
+        }
+      }
+    },
+    "有（导出 CSV 恢复时会一起带回去）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes (restored along with the exported CSV)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有（导出 CSV 恢复时会一起带回去）"
           }
         }
       }
@@ -3862,6 +4542,23 @@
         }
       }
     },
+    "没能存进钥匙串（%d）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t save to the keychain (%d)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没能存进钥匙串（%d）"
+          }
+        }
+      }
+    },
     "添加资料夹": {
       "extractionState": "manual",
       "localizations": {
@@ -4049,6 +4746,40 @@
         }
       }
     },
+    "用户名": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "User Name"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用户名"
+          }
+        }
+      }
+    },
+    "用面容 ID 打开": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open with Face ID"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用面容 ID 打开"
+          }
+        }
+      }
+    },
     "登入": {
       "extractionState": "manual",
       "localizations": {
@@ -4100,6 +4831,23 @@
         }
       }
     },
+    "离开 App 会自动锁上。面容 ID 只在这台手机有效；换手机要输入保险箱密码。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It locks automatically when you leave the app. Face ID works only on this phone; on another phone, enter the vault password."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "离开 App 会自动锁上。面容 ID 只在这台手机有效；换手机要输入保险箱密码。"
+          }
+        }
+      }
+    },
     "笔记": {
       "extractionState": "manual",
       "localizations": {
@@ -4130,6 +4878,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "系统讯息"
+          }
+        }
+      }
+    },
+    "网站": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Website"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网站"
           }
         }
       }
@@ -4266,6 +5031,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "色温"
+          }
+        }
+      }
+    },
+    "要恢复到「密码」App：把 CSV 传到 Mac，在「密码」App 里 文件 → 导入密码…。这个 CSV 谁拿到都看得到所有密码，用完马上删掉。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To restore into the Passwords app, send the CSV to a Mac and choose File → Import Passwords… in Passwords. Anyone with this CSV can read every password, so delete it right after."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要恢复到「密码」App：把 CSV 传到 Mac，在「密码」App 里 文件 → 导入密码…。这个 CSV 谁拿到都看得到所有密码，用完马上删掉。"
           }
         }
       }
@@ -4423,6 +5205,23 @@
         }
       }
     },
+    "读不到原档": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can’t read the original file"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "读不到原档"
+          }
+        }
+      }
+    },
     "调色": {
       "extractionState": "manual",
       "localizations": {
@@ -4491,6 +5290,23 @@
         }
       }
     },
+    "跟账号密码分开。建议用一个你记得住、别人猜不到的句子。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Separate from the account password. A sentence you can remember and others can’t guess works well."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跟账号密码分开。建议用一个你记得住、别人猜不到的句子。"
+          }
+        }
+      }
+    },
     "输入 %@ 的密码才能打开": {
       "extractionState": "manual",
       "localizations": {
@@ -4521,6 +5337,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "输入密码"
+          }
+        }
+      }
+    },
+    "还没有保险箱": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Vault Yet"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有保险箱"
           }
         }
       }
@@ -4576,6 +5409,23 @@
         }
       }
     },
+    "还没有导入密码。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No passwords imported yet."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有导入密码。"
+          }
+        }
+      }
+    },
     "还没有笔记。在「备忘录」打开一条笔记 → 分享 → 选「CopyCat SSD」，就会存到 SSD，在这里看得到。": {
       "extractionState": "manual",
       "localizations": {
@@ -4589,6 +5439,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "还没有笔记。在「备忘录」打开一条笔记 → 分享 → 选「CopyCat SSD」，就会存到 SSD，在这里看得到。"
+          }
+        }
+      }
+    },
+    "还没有：到「备份」→「一起备份」，在资料夹上按 🔒 就会加密备份到这里。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None yet — under Backup → Also Back Up, tap 🔒 on a folder to back it up here encrypted."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有：到「备份」→「一起备份」，在资料夹上按 🔒 就会加密备份到这里。"
           }
         }
       }
@@ -4610,6 +5477,23 @@
         }
       }
     },
+    "还没有：按下面「导入密码 CSV」": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None yet — tap Import Passwords CSV below"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有：按下面「导入密码 CSV」"
+          }
+        }
+      }
+    },
     "还没选备份位置": {
       "extractionState": "manual",
       "localizations": {
@@ -4623,6 +5507,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "还没选备份位置"
+          }
+        }
+      }
+    },
+    "这个账号已经有保险箱了": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This account already has a vault"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个账号已经有保险箱了"
           }
         }
       }
@@ -4674,6 +5575,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "这台手机以后用%@打开这个账号的相簿。"
+          }
+        }
+      }
+    },
+    "这台手机没设定密码或面容 ID": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This phone has no passcode or Face ID set up"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台手机没设定密码或面容 ID"
           }
         }
       }
@@ -4882,6 +5800,23 @@
         }
       }
     },
+    "锁上保险箱": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lock Vault"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "锁上保险箱"
+          }
+        }
+      }
+    },
     "附件不在这次导出里：%@": {
       "extractionState": "manual",
       "localizations": {
@@ -4916,6 +5851,40 @@
         }
       }
     },
+    "面容 ID 改过了，请输入保险箱密码": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID has changed; enter the vault password"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "面容 ID 改过了，请输入保险箱密码"
+          }
+        }
+      }
+    },
+    "面容 ID 没打开（%d），请输入密码": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID didn’t open it (%d); enter the password"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "面容 ID 没打开（%d），请输入密码"
+          }
+        }
+      }
+    },
     "饱和": {
       "extractionState": "manual",
       "localizations": {
@@ -4929,6 +5898,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "饱和"
+          }
+        }
+      }
+    },
+    "验证码": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verification Code"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "验证码"
           }
         }
       }
@@ -5014,6 +6000,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "（没有标题）"
+          }
+        }
+      }
+    },
+    "🔒 「%@」要加密备份，但保险箱锁着，这次没备份（到「资料」→「保险箱」打开）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔒 “%@” is backed up encrypted but the vault is locked, so it was skipped this time (open it in Data → Vault)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔒 「%@」要加密备份，但保险箱锁着，这次没备份（到「资料」→「保险箱」打开）"
           }
         }
       }

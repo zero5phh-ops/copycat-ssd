@@ -31,6 +31,7 @@ struct DataView: View {
                     case .reminders: RemindersBrowser(root: root)
                     case .notes: NotesBrowser(root: root)
                     case .files: FilesBrowser(folder: FileFolder(url: FilesBrowser.root(root), title: String(localized: "文件")))
+                    case .vault: VaultView(account: root)
                     }
                 }
             }
@@ -109,12 +110,14 @@ struct DataView: View {
         s[.notes] = notes > 0 ? String(localized: "\(notes) 条") : String(localized: "从「备忘录」分享笔记到 CopyCat SSD 就会存在这里")
         let folders = FilesBrowser.list(FilesBrowser.root(root)).filter { $0.isFolder && $0.url.lastPathComponent != FilesBackup.earlier }.count
         s[.files] = folders > 0 ? String(localized: "\(folders) 个资料夹") : String(localized: "还没有：到「备份」页的「一起备份」添加资料夹")
+        s[.vault] = !Vault.shared.exists(root) ? String(localized: "密码和加密资料夹：设一个保险箱密码就能用")
+            : Vault.shared.isUnlocked(root) ? String(localized: "已打开") : String(localized: "已锁上")
         summary = s
     }
 }
 
 enum DataRoute: String, Hashable, CaseIterable, Identifiable {
-    case contacts, calendar, reminders, notes, files
+    case contacts, calendar, reminders, notes, files, vault
     var id: String { rawValue }
     var title: LocalizedStringKey {
         switch self {
@@ -123,6 +126,7 @@ enum DataRoute: String, Hashable, CaseIterable, Identifiable {
         case .reminders: return "提醒事项"
         case .notes: return "笔记"
         case .files: return "文件"
+        case .vault: return "保险箱"
         }
     }
     var icon: String {
@@ -132,6 +136,7 @@ enum DataRoute: String, Hashable, CaseIterable, Identifiable {
         case .reminders: return "checklist"
         case .notes: return "note.text"
         case .files: return "folder"
+        case .vault: return "lock.shield"
         }
     }
     var kind: ExtrasImporter.Kind? {
@@ -139,7 +144,7 @@ enum DataRoute: String, Hashable, CaseIterable, Identifiable {
         case .contacts: return .contacts
         case .calendar: return .calendar
         case .reminders: return .reminders
-        case .notes, .files: return nil
+        case .notes, .files, .vault: return nil
         }
     }
 }

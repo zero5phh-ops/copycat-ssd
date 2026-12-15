@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import UIKit
 
@@ -12,6 +13,9 @@ final class FilesBackup: ObservableObject {
         var name: String          // folder name on the SSD (unique)
         var place: String         // "iCloud Drive", "On My iPhone"… for display
         var bookmark: Data
+        var encrypted: Bool?      // true = goes into the vault instead of plain files
+
+        var isEncrypted: Bool { encrypted == true }
     }
 
     enum Phase: Equatable { case idle, scanning, copying, stopping }
@@ -56,6 +60,14 @@ final class FilesBackup: ObservableObject {
         save()
     }
 
+    func setEncrypted(_ s: Source, _ on: Bool) {
+        guard let i = sources.firstIndex(where: { $0.id == s.id }) else { return }
+        sources[i].encrypted = on
+        save()
+    }
+
+    var hasEncrypted: Bool { sources.contains { $0.isEncrypted } }
+
     func stop() { if phase != .idle { stopRequested = true; phase = .stopping } }
 
     static func place(of url: URL) -> String {
@@ -98,6 +110,7 @@ final class FilesBackup: ObservableObject {
         }
         phase = .scanning
         current = source.name
+        if source.isEncrypted { return await copyEncrypted(source, folder: folder, root: root) }
         let dest = root.appendingPathComponent("Files", isDirectory: true).appendingPathComponent(source.name, isDirectory: true)
         let earlier = root.appendingPathComponent("Files", isDirectory: true).appendingPathComponent(Self.earlier, isDirectory: true)
             .appendingPathComponent(source.name, isDirectory: true)
@@ -126,7 +139,75 @@ final class FilesBackup: ObservableObject {
         return String(localized: "✅ 文件「\(source.name)」新存 \(copied) 个（\(formatBytes(bytes))）")
     }
 
+    /// Same as `copy`, but into the vault: `Files/<name>/<rel>`, encrypted, names included.
+    private func copyEncrypted(_ source: Source, folder: URL, root: URL) async -> String {
+        let vault = Vault.shared
+        guard vault.exists(root), let key = vault.key(root) else {
+            return String(localized: "🔒 「\(source.name)」要加密备份，但保险箱锁着，这次没备份（到「资料」→「保险箱」打开）")
+        }
+        let prefix = "Files/\(source.name)/"
+        var known: [String: Vault.Entry] = [:]
+        for e in vault.list(root) where e.path.hasPrefix(prefix) { known[e.path] = e }
+        let items = await Task.detached(priority: .userInitiated) { Self.list(folder) }.value
+        guard let items else { return String(localized: "❌ 「\(source.name)」读不到，请在「一起备份」里重新添加") }
+        let todo = items.filter { item in
+            guard let e = known[prefix + item.rel] else { return true }
+            let sameDate = abs(e.modified.timeIntervalSince(item.date)) < 2
+            let sameSize = item.cloud || item.size == 0 || e.size == item.size
+            return !(sameDate && sameSize)
+        }
+        if todo.isEmpty { return String(localized: "✅ 🔒 文件「\(source.name)」\(items.count) 个，都备份过了") }
+
+        phase = .copying
+        total = todo.count
+        done = 0
+        bytes = 0
+        var failed = 0
+        var unsaved = 0
+        for item in todo {
+            if stopRequested { break }
+            current = item.rel
+            let path = prefix + item.rel
+            let entry = await Task.detached(priority: .userInitiated) { Self.encryptOne(item, path: path, root: root, key: key) }.value
+            if let entry, (try? vault.record(root, entry, save: false)) != nil {
+                bytes += entry.size
+                unsaved += 1
+                if unsaved >= 25 { try? vault.saveIndex(root); unsaved = 0 }
+            } else { failed += 1 }
+            done += 1
+        }
+        if unsaved > 0 || done > 0 {
+            if (try? vault.saveIndex(root)) == nil, vault.key(root) == nil {
+                return String(localized: "⚠️ 「\(source.name)」备份到一半保险箱锁上了，下次会重做")
+            }
+        }
+        let copied = done - failed
+        if failed > 0 { return String(localized: "⚠️ 🔒 文件「\(source.name)」新存 \(copied) 个，\(failed) 个失败（下次会再试）") }
+        return String(localized: "✅ 🔒 文件「\(source.name)」加密新存 \(copied) 个（\(formatBytes(bytes))）")
+    }
+
     // MARK: File work (off the main thread)
+
+    private nonisolated static func encryptOne(_ item: Item, path: String, root: URL, key: SymmetricKey) -> Vault.Entry? {
+        var entry: Vault.Entry?
+        var coordErr: NSError?
+        NSFileCoordinator().coordinate(readingItemAt: item.src, options: [.withoutChanges], error: &coordErr) { src in
+            guard let input = InputStream(url: src) else { return }
+            let id = UUID().uuidString
+            let blob = Vault.blobURL(root, id)
+            do {
+                try FileManager.default.createDirectory(at: blob.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try Vault.encryptStream(from: input, to: blob, key: key)
+                let v = try? src.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey])
+                entry = Vault.Entry(id: id, path: path, size: Int64(v?.fileSize ?? 0),
+                                    modified: v?.contentModificationDate ?? item.date, added: Date())
+            } catch {
+                entry = nil
+            }
+        }
+        return coordErr == nil ? entry : nil
+    }
+
 
     private nonisolated static let keys: [URLResourceKey] = [.isDirectoryKey, .isPackageKey, .fileSizeKey, .contentModificationDateKey,
                                                             .isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey]

@@ -35,6 +35,13 @@ Free, no ads, no account, no tracking, nothing leaves your phone except to your 
   provider; each Start Backup copies what is new or changed into `Files/<folder>/` (iCloud files are downloaded first).
   Nothing is deleted on the SSD; a changed file keeps its older copy in `Files/_Earlier versions/`. Browse, open, share or save
   a copy back to the phone from Data → Files.
+- **Vault (encrypted)**: Data → Vault, with its own password (separate from the account password, Face ID optional).
+  Everything inside is AES-256-GCM encrypted, file names included (`Vault/blobs/*.ccv` + an encrypted index); without the
+  password nobody can open it — there is no recovery. It holds:
+  - **Passwords** — iOS lets no app read the Passwords app, so export a CSV on a Mac (Passwords → File → Export All
+    Passwords…) and import it here; browse, search and copy entries, or export the CSV again to import back on a Mac.
+  - **Encrypted folders** — tap 🔒 on a Files-app folder under Also Back Up and it is backed up into the vault instead of
+    as plain files.
 - **Restore back**: from the Data tab, restore everything or a single item (new phone, or after a mistake).
   Anything already on the phone is skipped, so restoring twice is safe. Notes can't be written back directly: iOS doesn't let apps write to Notes.
 - **Data tab**: open the contacts (A–Z index), calendar (month / 7-day / list), reminders and notes on the SSD right in the app — search them, switch to an older backup, and share or restore any single item (a note goes back to Notes through the share sheet).

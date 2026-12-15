@@ -236,6 +236,10 @@ struct BackupView: View {
                 // Contacts / calendar / reminders first (a few seconds), then the photos.
                 extrasLines = await ExtrasExporter.runSelected(root: url)
                 extrasBusy = false
+                // Encrypted folders need the vault open: ask Face ID once, before copying.
+                if files.hasEncrypted, Vault.shared.exists(url), !Vault.shared.isUnlocked(url) {
+                    _ = await Vault.shared.unlockWithFace(url)
+                }
                 extrasLines += await files.run(root: url)
                 engine.start(root: url)
             }
@@ -315,8 +319,16 @@ struct ExtrasPicker: View {
     @AppStorage("alsoBackup.reminders") private var reminders = false
     @State private var denied: String?
     @ObservedObject private var files = FilesBackup.shared
+    @EnvironmentObject private var accounts: AccountStore
     @State private var pickingFolder = false
     @State private var folderError: String?
+    @State private var needVault = false
+
+    private func toggleLock(_ s: FilesBackup.Source) {
+        if s.isEncrypted { files.setEncrypted(s, false); return }
+        guard let root = accounts.myFolder, Vault.shared.exists(root) else { needVault = true; return }
+        files.setEncrypted(s, true)
+    }
 
     private func binding(_ e: ExtrasExporter.Extra) -> Binding<Bool> {
         switch e {
@@ -364,6 +376,13 @@ struct ExtrasPicker: View {
                                 Text(s.place).font(.caption).foregroundStyle(Theme.sub)
                             }
                             Spacer()
+                            Button { toggleLock(s) } label: {
+                                Image(systemName: s.isEncrypted ? "lock.fill" : "lock.open")
+                                    .font(.system(size: 18))
+                                    .foregroundStyle(s.isEncrypted ? Theme.orange : Theme.sub.opacity(0.6))
+                                    .frame(width: 34, height: 34)
+                            }
+                            .buttonStyle(.borderless)
                             Image(systemName: "checkmark.circle.fill").font(.system(size: 22)).foregroundStyle(Theme.orange)
                         }
                         .swipeActions {
@@ -378,6 +397,7 @@ struct ExtrasPicker: View {
                 } footer: {
                     VStack(alignment: .leading, spacing: 6) {
                         if let folderError { Text(folderError).foregroundStyle(.red) }
+                        Text("按 🔒 = 这个资料夹加密存进「保险箱」，只有输入保险箱密码（或面容 ID）才看得到；之前已经存成普通文件的不会删。")
                         Text("可以选「我的 iPhone」里的资料夹（例如 Downloads），也可以选整个 iCloud 云盘。只复制新的和改过的；手机上删掉的文件，SSD 上照样保留。iCloud 里还没下载的文件会先下载，最好连着 Wi-Fi。往左滑可以不再备份某个资料夹（SSD 上已有的不会删）。")
                     }
                 }
@@ -392,6 +412,11 @@ struct ExtrasPicker: View {
                 case .failure(let error):
                     folderError = error.localizedDescription
                 }
+            }
+            .alert(Text("还没有保险箱"), isPresented: $needVault) {
+                Button("好") {}
+            } message: {
+                Text("先到「资料」→「保险箱」设一个保险箱密码，再回来把资料夹锁上。")
             }
             .navigationTitle(Text("一起备份"))
             .navigationBarTitleDisplayMode(.inline)
