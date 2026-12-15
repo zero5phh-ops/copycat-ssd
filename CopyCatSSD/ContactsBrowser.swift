@@ -19,6 +19,24 @@ struct ContactsBrowser: View {
         let name: String
         let subtitle: String
         let haystack: String
+        let letter: String
+    }
+
+    /// "A"…"Z", or "#" — Chinese names by the pinyin of the first character, like the Contacts app.
+    nonisolated static func letter(_ name: String) -> String {
+        guard let first = name.first else { return "#" }
+        let latin = String(first).applyingTransform(.toLatin, reverse: false)?
+            .applyingTransform(.stripDiacritics, reverse: false) ?? String(first)
+        guard let c = latin.uppercased().first, c.isASCII, c.isLetter else { return "#" }
+        return String(c)
+    }
+
+    private var sections: [(letter: String, cards: [VCard])] {
+        var out: [(letter: String, cards: [VCard])] = []
+        for card in shown {
+            if out.last?.letter == card.letter { out[out.count - 1].cards.append(card) } else { out.append((card.letter, [card])) }
+        }
+        return out
     }
 
     private var shown: [VCard] {
@@ -29,6 +47,7 @@ struct ContactsBrowser: View {
     }
 
     var body: some View {
+        ScrollViewReader { proxy in
         List {
             Section {
                 BackupPicker(files: files, selected: $selected)
@@ -39,23 +58,38 @@ struct ContactsBrowser: View {
                     .disabled(working)
                 }
             } footer: {
-                if files.isEmpty && !loading { Text("SSD 上还没有联系人备份。先在「备份」页按「导出联系人」。") }
+                if files.isEmpty && !loading { Text("SSD 上还没有联系人备份。先在「备份」页把「一起备份」里的联系人勾上，再按开始备份。") }
             }
             if loading && !files.isEmpty {
                 HStack { ProgressView(); Text("正在读取 SSD…").foregroundStyle(Theme.sub) }
             }
-            Section {
-                ForEach(shown) { card in
-                    NavigationLink(value: card) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(card.name).foregroundStyle(Theme.ink)
-                            if !card.subtitle.isEmpty { Text(card.subtitle).font(.caption).foregroundStyle(Theme.sub) }
+            if !cards.isEmpty {
+                Section { } header: { Text("\(shown.count) 个联系人") }
+            }
+            ForEach(sections, id: \.letter) { section in
+                Section(section.letter) {
+                    ForEach(section.cards) { card in
+                        NavigationLink(value: card) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(card.name).foregroundStyle(Theme.ink)
+                                if !card.subtitle.isEmpty { Text(card.subtitle).font(.caption).foregroundStyle(Theme.sub) }
+                            }
                         }
                     }
                 }
-            } header: {
-                if !cards.isEmpty { Text("\(shown.count) 个联系人") }
+                .id(section.letter)
             }
+        }
+        .overlay(alignment: .trailing) {
+            if sections.count > 1 {
+                LetterIndex(letters: LetterIndex.all) { letter in
+                    // A letter with nobody jumps to the next one that has someone.
+                    let have = sections.map(\.letter)
+                    let target = have.first { ($0 == "#" ? "~" : $0) >= (letter == "#" ? "~" : letter) } ?? have.last
+                    if let target { proxy.scrollTo(target, anchor: .top) }
+                }
+            }
+        }
         }
         .navigationTitle(Text("联系人"))
         .navigationBarTitleDisplayMode(.inline)
@@ -89,9 +123,13 @@ struct ContactsBrowser: View {
                 let org = c.isKeyAvailable(CNContactOrganizationNameKey) ? c.organizationName : ""
                 let sub = phones.first ?? emails.first ?? org
                 let hay = ([name, org] + phones + phones.map { $0.filter(\.isNumber) } + emails).joined(separator: " ")
-                return VCard(id: i, contact: c, name: name, subtitle: sub == name ? "" : sub, haystack: hay)
+                return VCard(id: i, contact: c, name: name, subtitle: sub == name ? "" : sub, haystack: hay, letter: Self.letter(name))
             }
-            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+            .sorted {
+                // "#" last; inside a letter, by name.
+                let a = $0.letter == "#" ? "~" : $0.letter, b = $1.letter == "#" ? "~" : $1.letter
+                return a != b ? a < b : $0.name.localizedStandardCompare($1.name) == .orderedAscending
+            }
         }.value
         guard file == selected else { return }
         cards = parsed
@@ -214,5 +252,40 @@ struct ContactDetail: View {
         } catch {
             toast = "❌ " + error.localizedDescription
         }
+    }
+}
+
+/// The A–Z strip on the right edge: tap or drag along it to jump.
+struct LetterIndex: View {
+    static let all = (65...90).map { String(UnicodeScalar($0)) } + ["#"]
+    let letters: [String]
+    let jump: (String) -> Void
+    @State private var last: String?
+
+    var body: some View {
+        VStack(spacing: 1) {
+            ForEach(letters, id: \.self) { l in
+                Text(l)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(Theme.orange)
+                    .frame(width: 22, height: 14)
+            }
+        }
+        .padding(.vertical, 6)
+        .contentShape(Rectangle())
+        .gesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { g in
+                    let i = Int((g.location.y - 6) / 15)
+                    let l = letters[min(max(i, 0), letters.count - 1)]
+                    if l != last {
+                        last = l
+                        jump(l)
+                        UISelectionFeedbackGenerator().selectionChanged()
+                    }
+                }
+                .onEnded { _ in last = nil }
+        )
+        .padding(.trailing, 2)
     }
 }

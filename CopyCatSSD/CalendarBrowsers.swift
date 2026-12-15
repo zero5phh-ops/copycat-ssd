@@ -82,6 +82,10 @@ struct EventsBrowser: View {
     @State private var confirmAll = false
     @State private var working = false
     @State private var scrolled = false
+    @State private var mode = Mode.month
+    @State private var focus = Calendar.current.startOfDay(for: Date())
+
+    enum Mode: String, CaseIterable { case month = "月", week = "7 天", list = "列表" }
 
     private var shown: [ICSItem] {
         let q = query.trimmingCharacters(in: .whitespaces)
@@ -115,17 +119,33 @@ struct EventsBrowser: View {
                         }
                         .disabled(working)
                     }
+                    if !items.isEmpty {
+                        Picker("", selection: $mode) {
+                            ForEach(Mode.allCases, id: \.self) { Text(LocalizedStringKey($0.rawValue)) }
+                        }
+                        .pickerStyle(.segmented)
+                    }
                 } footer: {
-                    if files.isEmpty && !loading { Text("SSD 上还没有日历备份。先在「备份」页按「导出日历」。") }
+                    if files.isEmpty && !loading { Text("SSD 上还没有日历备份。先在「备份」页把「一起备份」里的日历勾上，再按开始备份。") }
                 }
                 if loading && !files.isEmpty {
                     HStack { ProgressView(); Text("正在读取 SSD…").foregroundStyle(Theme.sub) }
                 }
-                ForEach(months, id: \.key) { month in
-                    Section(month.title) {
-                        ForEach(month.items) { item in
-                            NavigationLink(value: item) { EventRow(item: item) }.id(item.id)
+                if !query.trimmingCharacters(in: .whitespaces).isEmpty || mode == .list {
+                    ForEach(months, id: \.key) { month in
+                        Section(month.title) {
+                            ForEach(month.items) { item in
+                                NavigationLink(value: item) { EventRow(item: item) }.id(item.id)
+                            }
                         }
+                    }
+                } else if mode == .month {
+                    Section { MonthGrid(focus: $focus, items: shown) }
+                    Section(appDate(focus, time: false)) { dayRows(focus) }
+                } else {
+                    Section { WeekHeader(focus: $focus) }
+                    ForEach(EventDay.week(of: focus), id: \.self) { day in
+                        Section(appDate(day, time: false)) { dayRows(day) }
                     }
                 }
             }
@@ -165,6 +185,13 @@ struct EventsBrowser: View {
         }
     }
 
+    @ViewBuilder
+    private func dayRows(_ day: Date) -> some View {
+        let list = EventDay.items(shown, on: day)
+        if list.isEmpty { Text("没有事件").foregroundStyle(Theme.sub) }
+        ForEach(list) { item in NavigationLink(value: item) { EventRow(item: item, showDay: false) } }
+    }
+
     private func restoreAll() async {
         working = true
         defer { working = false }
@@ -179,14 +206,10 @@ struct EventsBrowser: View {
 
 private struct EventRow: View {
     let item: ICSItem
+    var showDay = true
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            VStack(spacing: 0) {
-                Text(item.start.map { String(Calendar.current.component(.day, from: $0)) } ?? "")
-                    .font(.system(size: 20, weight: .semibold)).foregroundStyle(item.readOnly ? Theme.sub : Theme.orange)
-                Text(item.start.map { weekday($0) } ?? "").font(.caption2).foregroundStyle(Theme.sub)
-            }
-            .frame(width: 38)
+            if showDay { dayBadge }
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.title).foregroundStyle(Theme.ink).lineLimit(2)
                 let line = [item.allDay ? String(localized: "全天") : item.start.map { $0.formatted(date: .omitted, time: .shortened) } ?? "",
@@ -194,6 +217,15 @@ private struct EventRow: View {
                 if !line.isEmpty { Text(line).font(.caption).foregroundStyle(Theme.sub).lineLimit(1) }
             }
         }
+    }
+
+    private var dayBadge: some View {
+            VStack(spacing: 0) {
+                Text(item.start.map { String(Calendar.current.component(.day, from: $0)) } ?? "")
+                    .font(.system(size: 20, weight: .semibold)).foregroundStyle(item.readOnly ? Theme.sub : Theme.orange)
+                Text(item.start.map { weekday($0) } ?? "").font(.caption2).foregroundStyle(Theme.sub)
+            }
+            .frame(width: 38)
     }
 
     private func weekday(_ d: Date) -> String {
@@ -283,7 +315,7 @@ struct RemindersBrowser: View {
                         .disabled(working)
                 }
             } footer: {
-                if files.isEmpty && !loading { Text("SSD 上还没有提醒事项备份。先在「备份」页按「导出提醒事项」。") }
+                if files.isEmpty && !loading { Text("SSD 上还没有提醒事项备份。先在「备份」页把「一起备份」里的提醒事项勾上，再按开始备份。") }
             }
             if loading && !files.isEmpty {
                 HStack { ProgressView(); Text("正在读取 SSD…").foregroundStyle(Theme.sub) }
@@ -389,5 +421,143 @@ struct ReminderDetail: View {
         if let n = item.notes { text += "\n" + n }
         do { share = ShareItems(items: [text, try ShareFiles.temp(Data(item.comp.icsFile().utf8), name: item.title + ".ics")]) }
         catch { share = ShareItems(items: [text]) }
+    }
+}
+
+// MARK: - Month / 7-day
+
+enum EventDay {
+    /// Events that touch this day (all-day and multi-day ones on every day they cover).
+    static func items(_ list: [ICSItem], on day: Date) -> [ICSItem] {
+        let cal = Calendar.current
+        let start = cal.startOfDay(for: day)
+        guard let end = cal.date(byAdding: .day, value: 1, to: start) else { return [] }
+        return list.filter {
+            guard let s = $0.start else { return false }
+            let e = max($0.end ?? s, s)
+            return s < end && (e >= start || cal.isDate(s, inSameDayAs: start))
+        }
+        .sorted { ($0.allDay ? 0 : 1, $0.start ?? .distantPast) < ($1.allDay ? 0 : 1, $1.start ?? .distantPast) }
+    }
+
+    /// The 7 days starting at the week's first day (Sunday or Monday, as the phone is set).
+    static func week(of day: Date) -> [Date] {
+        let cal = Calendar.current
+        let first = cal.dateInterval(of: .weekOfYear, for: day)?.start ?? cal.startOfDay(for: day)
+        return (0..<7).compactMap { cal.date(byAdding: .day, value: $0, to: first) }
+    }
+
+    static func weekdaySymbols() -> [String] {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")
+        let symbols = f.veryShortWeekdaySymbols ?? ["S", "M", "T", "W", "T", "F", "S"]
+        let first = Calendar.current.firstWeekday - 1
+        return Array(symbols[first...] + symbols[..<first])
+    }
+}
+
+private struct PagerHeader: View {
+    let title: String
+    let back: () -> Void
+    let next: () -> Void
+    let today: () -> Void
+    var body: some View {
+        HStack {
+            Button(action: back) { Image(systemName: "chevron.left").frame(width: 36, height: 30) }.buttonStyle(.borderless)
+            Spacer()
+            Text(title).font(.headline)
+            Spacer()
+            Button("今天", action: today).font(.subheadline).buttonStyle(.borderless)
+            Button(action: next) { Image(systemName: "chevron.right").frame(width: 36, height: 30) }.buttonStyle(.borderless)
+        }
+        .foregroundStyle(Theme.orange)
+    }
+}
+
+struct MonthGrid: View {
+    @Binding var focus: Date
+    let items: [ICSItem]
+
+    private var cal: Calendar { Calendar.current }
+
+    private var cells: [Date?] {
+        guard let month = cal.dateInterval(of: .month, for: focus) else { return [] }
+        let lead = (cal.component(.weekday, from: month.start) - cal.firstWeekday + 7) % 7
+        let days = cal.range(of: .day, in: .month, for: focus)?.count ?? 30
+        var out: [Date?] = Array(repeating: nil, count: lead)
+        for i in 0..<days { out.append(cal.date(byAdding: .day, value: i, to: month.start)) }
+        while out.count % 7 != 0 { out.append(nil) }
+        return out
+    }
+
+    var body: some View {
+        VStack(spacing: 8) {
+            PagerHeader(title: appMonthTitle(focus),
+                        back: { move(-1) }, next: { move(1) },
+                        today: { focus = cal.startOfDay(for: Date()) })
+            let symbols = EventDay.weekdaySymbols()
+            HStack(spacing: 0) {
+                ForEach(Array(symbols.enumerated()), id: \.offset) { _, s in
+                    Text(s).font(.caption2).foregroundStyle(Theme.sub).frame(maxWidth: .infinity)
+                }
+            }
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 7), spacing: 6) {
+                ForEach(Array(cells.enumerated()), id: \.offset) { _, day in
+                    if let day { cell(day) } else { Color.clear.frame(height: 40) }
+                }
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func cell(_ day: Date) -> some View {
+        let count = EventDay.items(items, on: day).count
+        let selected = cal.isDate(day, inSameDayAs: focus)
+        let today = cal.isDateInToday(day)
+        return Button { focus = day } label: {
+            VStack(spacing: 3) {
+                Text("\(cal.component(.day, from: day))")
+                    .font(.system(size: 15, weight: today || selected ? .bold : .regular))
+                    .foregroundStyle(selected ? .white : (today ? Theme.orange : Theme.ink))
+                    .frame(width: 30, height: 30)
+                    .background(Circle().fill(selected ? Theme.orange : .clear))
+                HStack(spacing: 2) {
+                    ForEach(0..<min(count, 3), id: \.self) { _ in Circle().fill(Theme.orange.opacity(0.8)).frame(width: 4, height: 4) }
+                }
+                .frame(height: 4)
+            }
+            .frame(maxWidth: .infinity, minHeight: 40)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+    }
+
+    private func move(_ months: Int) {
+        guard let d = cal.date(byAdding: .month, value: months, to: focus),
+              let start = cal.dateInterval(of: .month, for: d)?.start else { return }
+        focus = start
+    }
+}
+
+struct WeekHeader: View {
+    @Binding var focus: Date
+
+    static func short(_ d: Date?) -> String {
+        guard let d else { return "" }
+        let f = DateFormatter()
+        f.locale = Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")
+        f.setLocalizedDateFormatFromTemplate("MMMd")
+        return f.string(from: d)
+    }
+    var body: some View {
+        let days = EventDay.week(of: focus)
+        let title = Self.short(days.first) + " – " + Self.short(days.last)
+        PagerHeader(title: title,
+                    back: { focus = Calendar.current.date(byAdding: .day, value: -7, to: focus) ?? focus },
+                    next: { focus = Calendar.current.date(byAdding: .day, value: 7, to: focus) ?? focus },
+                    today: { focus = Calendar.current.startOfDay(for: Date()) })
+            .font(.subheadline)
+            .minimumScaleFactor(0.7)
+            .lineLimit(1)
     }
 }

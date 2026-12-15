@@ -29,9 +29,11 @@ Free, no ads, no account, no tracking, nothing leaves your phone except to your 
   Exporting the same chat again updates its folder (new media added, the older `_chat.txt` kept in `Earlier exports/`).
   Limits (WhatsApp's): one chat per export, done by hand in WhatsApp; WhatsApp caps an export at about 10,000 messages with media
   (about 40,000 without); each export is a snapshot, so export again later for newer messages.
-- **Import back**: contacts, calendar and reminders from a backup on the SSD into the phone (new phone, or after a mistake).
-  Anything already on the phone is skipped, so importing twice is safe. Notes can't be imported: iOS doesn't let apps write to Notes.
-- **Data tab**: open the contacts, calendar, reminders and notes on the SSD right in the app — search them, switch to an older backup, and share or restore any single item (a note goes back to Notes through the share sheet).
+- **Also back up**: tick contacts, calendar and/or reminders once; every Start Backup then saves them too (.vcf / .ics / .csv).
+  If nothing changed since last time, no new file is written.
+- **Restore back**: from the Data tab, restore everything or a single item (new phone, or after a mistake).
+  Anything already on the phone is skipped, so restoring twice is safe. Notes can't be written back directly: iOS doesn't let apps write to Notes.
+- **Data tab**: open the contacts (A–Z index), calendar (month / 7-day / list), reminders and notes on the SSD right in the app — search them, switch to an older backup, and share or restore any single item (a note goes back to Notes through the share sheet).
 - **English and Chinese**: follows the phone's language.
 - **Several phones, one SSD**: each person gets their own folder, opened with Face ID or a password;
   on someone else's phone you can open your album with your password and copy photos into their Photos app.

@@ -28,11 +28,12 @@ enum ExtrasExporter {
             try store.enumerateContacts(with: request) { contact, _ in list.append(contact) }
             return (try CNContactVCardSerialization.data(with: list), list.count)
         }.value
+        if sameAsLast(data, .contacts, root) { return String(localized: "联系人 \(count) 个，跟上次一样") }
         let dir = root.appendingPathComponent("Contacts", isDirectory: true)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let name = "contacts-\(stamp()).vcf"
         try data.write(to: dir.appendingPathComponent(name))
-        return String(localized: "联系人 \(count) 个 → Contacts/\(name)")
+        return String(localized: "联系人 \(count) 个，已存到 SSD")
     }
 
     @MainActor
@@ -59,11 +60,12 @@ enum ExtrasExporter {
             chunkStart = chunkEnd
         }
         let ics = ICSWriter.make(events)
+        if sameAsLast(Data(ics.utf8), .calendar, root) { return String(localized: "日历事件 \(events.count) 个，跟上次一样") }
         let dir = root.appendingPathComponent("Calendar", isDirectory: true)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let name = "calendar-\(stamp()).ics"
         try Data(ics.utf8).write(to: dir.appendingPathComponent(name))
-        return String(localized: "日历事件 \(events.count) 个 → Calendar/\(name)")
+        return String(localized: "日历事件 \(events.count) 个，已存到 SSD")
     }
 
     /// All reminders (done and not done, every list) → .ics (VTODO) for apps + .csv for Excel.
@@ -81,13 +83,77 @@ enum ExtrasExporter {
             let b = ($1.calendar?.title ?? "", $1.isCompleted ? 1 : 0, $1.creationDate ?? .distantPast)
             return a < b
         }
+        let todos = Data(ICSWriter.makeTodos(sorted).utf8)
+        let open = sorted.filter { !$0.isCompleted }.count
+        if sameAsLast(todos, .reminders, root) { return String(localized: "提醒事项 \(sorted.count) 个，跟上次一样") }
         let dir = root.appendingPathComponent("Reminders", isDirectory: true)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let s = stamp()
-        try Data(ICSWriter.makeTodos(sorted).utf8).write(to: dir.appendingPathComponent("reminders-\(s).ics"))
+        try todos.write(to: dir.appendingPathComponent("reminders-\(s).ics"))
         try ReminderCSV.make(sorted).write(to: dir.appendingPathComponent("reminders-\(s).csv"))
-        let open = sorted.filter { !$0.isCompleted }.count
-        return String(localized: "提醒事项 \(sorted.count) 个（未完成 \(open)）→ Reminders/reminders-\(s).ics + .csv")
+        return String(localized: "提醒事项 \(sorted.count) 个（未完成 \(open)），已存到 SSD")
+    }
+}
+
+extension ExtrasExporter {
+    /// The extras that go along with "Start Backup" (ticked on the backup page).
+    enum Extra: String, CaseIterable, Identifiable {
+        case contacts, calendar, reminders
+        var id: String { rawValue }
+        var key: String { "alsoBackup.\(rawValue)" }
+        var isOn: Bool { UserDefaults.standard.bool(forKey: key) }
+        var title: String {
+            switch self {
+            case .contacts: return String(localized: "联系人")
+            case .calendar: return String(localized: "日历")
+            case .reminders: return String(localized: "提醒事项")
+            }
+        }
+        var icon: String {
+            switch self {
+            case .contacts: return "person.crop.circle"
+            case .calendar: return "calendar"
+            case .reminders: return "checklist"
+            }
+        }
+        @MainActor func export(to root: URL) async throws -> String {
+            switch self {
+            case .contacts: return try await exportContacts(to: root)
+            case .calendar: return try await exportCalendar(to: root)
+            case .reminders: return try await exportReminders(to: root)
+            }
+        }
+        /// Asks iOS for access when the box is ticked, so the backup itself never stops to ask.
+        @MainActor func requestAccess() async -> Bool {
+            switch self {
+            case .contacts: return (try? await CNContactStore().requestAccess(for: .contacts)) ?? false
+            case .calendar: return (try? await EKEventStore().requestFullAccessToEvents()) ?? false
+            case .reminders: return (try? await EKEventStore().requestFullAccessToReminders()) ?? false
+            }
+        }
+    }
+
+    /// Exports every ticked extra; one result line each.
+    @MainActor
+    static func runSelected(root: URL) async -> [String] {
+        var lines: [String] = []
+        for extra in Extra.allCases where extra.isOn {
+            do { lines.append("✅ " + (try await extra.export(to: root))) }
+            catch { lines.append("❌ " + error.localizedDescription) }
+        }
+        return lines
+    }
+
+    /// True when the newest file of this kind already holds the same thing
+    /// (ignoring the DTSTAMP export time), so a backup without changes adds no file.
+    static func sameAsLast(_ data: Data, _ kind: ExtrasImporter.Kind, _ root: URL) -> Bool {
+        guard let last = ExtrasImporter.files(kind, in: root).first, let old = try? Data(contentsOf: last) else { return false }
+        func norm(_ d: Data) -> String {
+            String(decoding: d, as: UTF8.self).components(separatedBy: .newlines)
+                .filter { !$0.hasPrefix("DTSTAMP:") && !$0.hasPrefix("REV:") && !$0.isEmpty }
+                .joined(separator: "\n")
+        }
+        return norm(old) == norm(data)
     }
 }
 

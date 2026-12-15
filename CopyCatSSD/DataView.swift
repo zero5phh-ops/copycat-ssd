@@ -101,7 +101,7 @@ struct DataView: View {
             if let kind = route.kind, let latest = ExtrasImporter.files(kind, in: root).first {
                 s[route] = String(localized: "最近备份：\(BackupPicker.label(latest))")
             } else {
-                s[route] = String(localized: "还没有备份，先在「备份」页导出")
+                s[route] = String(localized: "还没有备份：到「备份」页的「一起备份」勾上")
             }
         }
         let notes = NotesBrowser.entries(in: root).count

@@ -309,6 +309,23 @@
         }
       }
     },
+    "7 天": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 Days"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 天"
+          }
+        }
+      }
+    },
     "SSD 上已经备份的 %lld 个档案会归到这个账号。": {
       "extractionState": "manual",
       "localizations": {
@@ -322,6 +339,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "SSD 上已经备份的 %lld 个档案会归到这个账号。"
+          }
+        }
+      }
+    },
+    "SSD 上还没有提醒事项备份。先在「备份」页把「一起备份」里的提醒事项勾上，再按开始备份。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No reminders backup on the SSD yet. On the Backup page, tick Reminders under “Also Back Up”, then tap Start Backup."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSD 上还没有提醒事项备份。先在「备份」页把「一起备份」里的提醒事项勾上，再按开始备份。"
           }
         }
       }
@@ -343,6 +377,23 @@
         }
       }
     },
+    "SSD 上还没有日历备份。先在「备份」页把「一起备份」里的日历勾上，再按开始备份。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No calendar backup on the SSD yet. On the Backup page, tick Calendar under “Also Back Up”, then tap Start Backup."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSD 上还没有日历备份。先在「备份」页把「一起备份」里的日历勾上，再按开始备份。"
+          }
+        }
+      }
+    },
     "SSD 上还没有日历备份。先在「备份」页按「导出日历」。": {
       "extractionState": "manual",
       "localizations": {
@@ -356,6 +407,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "SSD 上还没有日历备份。先在「备份」页按「导出日历」。"
+          }
+        }
+      }
+    },
+    "SSD 上还没有联系人备份。先在「备份」页把「一起备份」里的联系人勾上，再按开始备份。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No contacts backup on the SSD yet. On the Backup page, tick Contacts under “Also Back Up”, then tap Start Backup."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSD 上还没有联系人备份。先在「备份」页把「一起备份」里的联系人勾上，再按开始备份。"
           }
         }
       }
@@ -751,6 +819,23 @@
         }
       }
     },
+    "一起备份": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Also Back Up"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一起备份"
+          }
+        }
+      }
+    },
     "两次密码不一样": {
       "extractionState": "manual",
       "localizations": {
@@ -815,6 +900,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "亮度"
+          }
+        }
+      }
+    },
+    "今天": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天"
           }
         }
       }
@@ -1210,6 +1312,23 @@
         }
       }
     },
+    "列表": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "List"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列表"
+          }
+        }
+      }
+    },
     "到期": {
       "extractionState": "manual",
       "localizations": {
@@ -1240,6 +1359,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "副本"
+          }
+        }
+      }
+    },
+    "勾选的会在按「开始备份」时一起存进 SSD；没有改动就不会多存一份。要看或恢复回手机：到「资料」。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ticked items are saved to the SSD every time you tap Start Backup; if nothing changed, no extra copy is made. To view them or restore them to the phone, go to Data."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "勾选的会在按「开始备份」时一起存进 SSD；没有改动就不会多存一份。要看或恢复回手机：到「资料」。"
           }
         }
       }
@@ -1312,6 +1448,23 @@
         }
       }
     },
+    "只备份照片和视频（点这里加联系人、日历、提醒事项）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos and videos only (tap to add contacts, calendar, reminders)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只备份照片和视频（点这里加联系人、日历、提醒事项）"
+          }
+        }
+      }
+    },
     "只是在这台手机看一下，不会记住。": {
       "extractionState": "manual",
       "localizations": {
@@ -1325,6 +1478,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "只是在这台手机看一下，不会记住。"
+          }
+        }
+      }
+    },
+    "只有照片和视频": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos and videos only"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只有照片和视频"
           }
         }
       }
@@ -2604,6 +2774,40 @@
         }
       }
     },
+    "提醒事项 %lld 个（未完成 %lld），已存到 SSD": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld reminders (%2$lld open) saved to the SSD"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提醒事项 %lld 个（未完成 %lld），已存到 SSD"
+          }
+        }
+      }
+    },
+    "提醒事项 %lld 个，跟上次一样": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld reminders, same as last time"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提醒事项 %lld 个，跟上次一样"
+          }
+        }
+      }
+    },
     "提醒事项：新增 %lld 个，跳过 %lld 个（手机上已有）": {
       "extractionState": "manual",
       "localizations": {
@@ -2876,6 +3080,40 @@
         }
       }
     },
+    "日历事件 %lld 个，已存到 SSD": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld calendar events saved to the SSD"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日历事件 %lld 个，已存到 SSD"
+          }
+        }
+      }
+    },
+    "日历事件 %lld 个，跟上次一样": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld calendar events, same as last time"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日历事件 %lld 个，跟上次一样"
+          }
+        }
+      }
+    },
     "日历：新增 %lld 个，跳过 %lld 个（手机上已有）": {
       "extractionState": "manual",
       "localizations": {
@@ -2995,6 +3233,23 @@
         }
       }
     },
+    "月": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Month"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月"
+          }
+        }
+      }
+    },
     "未完成": {
       "extractionState": "manual",
       "localizations": {
@@ -3042,6 +3297,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在备份"
+          }
+        }
+      }
+    },
+    "正在备份联系人、日历…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backing up contacts, calendar…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在备份联系人、日历…"
           }
         }
       }
@@ -3114,6 +3386,23 @@
         }
       }
     },
+    "没有事件": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No events"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有事件"
+          }
+        }
+      }
+    },
     "没有找到「%@」": {
       "extractionState": "manual",
       "localizations": {
@@ -3161,6 +3450,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "没有日历权限：到 设置 → CopyCat SSD → 日历 打开"
+          }
+        }
+      }
+    },
+    "没有权限：到 设置 → CopyCat SSD 打开「%@」": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No access: turn on “%@” in Settings → CopyCat SSD"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有权限：到 设置 → CopyCat SSD 打开「%@」"
           }
         }
       }
@@ -3331,6 +3637,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "照片"
+          }
+        }
+      }
+    },
+    "照片和视频 + %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos and videos + %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "照片和视频 + %@"
           }
         }
       }
@@ -3535,6 +3858,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "联系人 %lld 个 → Contacts/%@"
+          }
+        }
+      }
+    },
+    "联系人 %lld 个，已存到 SSD": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld contacts saved to the SSD"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "联系人 %lld 个，已存到 SSD"
+          }
+        }
+      }
+    },
+    "联系人 %lld 个，跟上次一样": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld contacts, same as last time"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "联系人 %lld 个，跟上次一样"
           }
         }
       }
@@ -3858,6 +4215,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "还没有备份，先在「备份」页导出"
+          }
+        }
+      }
+    },
+    "还没有备份：到「备份」页的「一起备份」勾上": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No backup yet — tick it under “Also Back Up” on the Backup page"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有备份：到「备份」页的「一起备份」勾上"
           }
         }
       }

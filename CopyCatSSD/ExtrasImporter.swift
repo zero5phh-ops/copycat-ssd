@@ -33,14 +33,6 @@ enum ExtrasImporter {
         (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast
     }
 
-    static func run(_ kind: Kind, from file: URL) async throws -> String {
-        switch kind {
-        case .contacts: return try await importContacts(from: file)
-        case .calendar: return try await importCalendar(from: file)
-        case .reminders: return try await importReminders(from: file)
-        }
-    }
-
     // MARK: Contacts
 
     struct Count { var added = 0, skipped = 0, readOnly = 0 }

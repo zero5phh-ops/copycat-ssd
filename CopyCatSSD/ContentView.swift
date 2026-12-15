@@ -12,8 +12,7 @@ struct BackupView: View {
     @State private var pickError: String?
     @State private var extrasBusy = false
     @State private var extrasLines: [String] = []
-    @State private var importKind: ExtrasImporter.Kind?
-    @State private var importLines: [String] = []
+    @State private var showExtras = false
 
     var body: some View {
         ScrollView {
@@ -28,7 +27,6 @@ struct BackupView: View {
                     Text(message).font(.subheadline).foregroundStyle(Theme.ink).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
                 }
                 extrasCard
-                importCard
                 if !engine.errors.isEmpty { errorsCard }
                 Label("在手机删掉的照片，SSD 里永远保留", systemImage: "lock.fill")
                     .font(.footnote.weight(.medium))
@@ -47,11 +45,7 @@ struct BackupView: View {
         .foregroundStyle(Theme.ink)
         .onAppear { engine.refreshCounts(root: accounts.myFolder) }
         .sheet(isPresented: $showSetup) { AccountSetupView() }
-        .sheet(item: $importKind) { kind in
-            if let root = accounts.myFolder {
-                ImportSheet(kind: kind, root: root) { line in importLines.append(line) }
-            }
-        }
+        .sheet(isPresented: $showExtras) { ExtrasPicker().presentationDetents([.medium]) }
         .fileImporter(isPresented: $picking, allowedContentTypes: [.folder]) { result in
             switch result {
             case .success(let url):
@@ -234,12 +228,19 @@ struct BackupView: View {
 
     private var startButton: some View {
         Button {
-            if let url = accounts.myFolder { engine.start(root: url) }
+            guard let url = accounts.myFolder else { return }
+            extrasBusy = true
+            Task {
+                // Contacts / calendar / reminders first (a few seconds), then the photos.
+                extrasLines = await ExtrasExporter.runSelected(root: url)
+                extrasBusy = false
+                engine.start(root: url)
+            }
         } label: {
-            Text("开始备份")
+            if extrasBusy { HStack { ProgressView().tint(.white); Text("正在备份联系人、日历…") } } else { Text("开始备份") }
         }
         .buttonStyle(PillButtonStyle())
-        .disabled(accounts.myFolder == nil || !engine.canUseLibrary)
+        .disabled(accounts.myFolder == nil || !engine.canUseLibrary || extrasBusy)
         .opacity(accounts.myFolder == nil || !engine.canUseLibrary ? 0.45 : 1)
     }
 
@@ -247,64 +248,29 @@ struct BackupView: View {
 
     private var extrasCard: some View {
         CardBox {
-            extraRow("person.crop.circle", "导出联系人", ".vcf") { try await ExtrasExporter.exportContacts(to: $0) }
-            Divider()
-            extraRow("calendar", "导出日历", ".ics") { try await ExtrasExporter.exportCalendar(to: $0) }
-            Divider()
-            extraRow("checklist", "导出提醒事项", ".ics .csv") { try await ExtrasExporter.exportReminders(to: $0) }
-            if extrasBusy { HStack { ProgressView(); Text("导出中…").font(.footnote) } }
+            Button { showExtras = true } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: "tray.full").foregroundStyle(Theme.orange).frame(width: 24)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("一起备份").font(.system(size: 15, weight: .medium)).foregroundStyle(Theme.ink)
+                        Text(extrasSummary).font(.footnote).foregroundStyle(Theme.sub).lineLimit(1)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Theme.sub)
+                }
+            }
             ForEach(Array(extrasLines.enumerated()), id: \.offset) { _, line in
                 Text(line).font(.footnote).foregroundStyle(Theme.sub)
             }
         }
-        .disabled(accounts.myFolder == nil || engine.phase != .idle || extrasBusy)
+        .disabled(engine.phase != .idle || extrasBusy)
     }
 
-    private var importCard: some View {
-        CardBox {
-            Text("从 SSD 导入回手机").font(.system(size: 15, weight: .bold)).foregroundStyle(Theme.ink)
-            importRow("person.crop.circle", "导入联系人", .contacts)
-            Divider()
-            importRow("calendar", "导入日历", .calendar)
-            Divider()
-            importRow("checklist", "导入提醒事项", .reminders)
-            ForEach(Array(importLines.enumerated()), id: \.offset) { _, line in
-                Text(line).font(.footnote).foregroundStyle(Theme.sub)
-            }
-            Text("照片和视频：到「相簿」→ 右上角 ⋯ → 恢复到手机相簿。备忘录没法导入：iPhone 不允许 app 写进备忘录。手机上已经有的都会自动跳过，SSD 上的档案不会被改动。")
-                .font(.caption).foregroundStyle(Theme.sub)
-        }
-        .disabled(accounts.myFolder == nil || engine.phase != .idle || extrasBusy)
-    }
-
-    private func importRow(_ icon: String, _ title: LocalizedStringKey, _ kind: ExtrasImporter.Kind) -> some View {
-        Button { importKind = kind } label: {
-            HStack {
-                Image(systemName: icon).foregroundStyle(Theme.orange).frame(width: 24)
-                Text(title).font(.system(size: 15, weight: .medium)).foregroundStyle(Theme.ink)
-                Spacer()
-                Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Theme.sub)
-            }
-        }
-    }
-
-    private func extraRow(_ icon: String, _ title: LocalizedStringKey, _ ext: String, job: @escaping (URL) async throws -> String) -> some View {
-        Button {
-            guard let root = accounts.myFolder else { return }
-            extrasBusy = true
-            Task {
-                do { extrasLines.append("✅ " + (try await job(root))) } catch { extrasLines.append("❌ " + error.localizedDescription) }
-                extrasBusy = false
-            }
-        } label: {
-            HStack {
-                Image(systemName: icon).foregroundStyle(Theme.orange).frame(width: 24)
-                Text(title).font(.system(size: 15, weight: .medium)).foregroundStyle(Theme.ink)
-                Spacer()
-                Text(ext).font(.footnote).foregroundStyle(Theme.sub)
-                Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Theme.sub)
-            }
-        }
+    private var extrasSummary: String {
+        _ = showExtras   // re-read after the picker closes
+        let on = ExtrasExporter.Extra.allCases.filter(\.isOn).map(\.title)
+        return on.isEmpty ? String(localized: "只有照片和视频")
+                          : String(localized: "照片和视频 + \(on.joined(separator: "、"))")
     }
 
     private var errorsCard: some View {
@@ -313,6 +279,59 @@ struct BackupView: View {
             ForEach(Array(engine.errors.suffix(30).enumerated()), id: \.offset) { _, line in
                 Text(line).font(.caption).foregroundStyle(Theme.sub)
             }
+        }
+    }
+}
+
+/// Tick what goes along with "Start Backup".
+struct ExtrasPicker: View {
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage("alsoBackup.contacts") private var contacts = false
+    @AppStorage("alsoBackup.calendar") private var calendar = false
+    @AppStorage("alsoBackup.reminders") private var reminders = false
+    @State private var denied: String?
+
+    private func binding(_ e: ExtrasExporter.Extra) -> Binding<Bool> {
+        switch e {
+        case .contacts: return $contacts
+        case .calendar: return $calendar
+        case .reminders: return $reminders
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    ForEach(ExtrasExporter.Extra.allCases) { e in
+                        let on = binding(e)
+                        Button {
+                            if on.wrappedValue { on.wrappedValue = false; return }
+                            Task {
+                                if await e.requestAccess() { on.wrappedValue = true; denied = nil }
+                                else { denied = String(localized: "没有权限：到 设置 → CopyCat SSD 打开「\(e.title)」") }
+                            }
+                        } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: e.icon).foregroundStyle(Theme.orange).frame(width: 24)
+                                Text(e.title).foregroundStyle(Theme.ink)
+                                Spacer()
+                                Image(systemName: on.wrappedValue ? "checkmark.circle.fill" : "circle")
+                                    .font(.system(size: 22))
+                                    .foregroundStyle(on.wrappedValue ? Theme.orange : Theme.sub.opacity(0.5))
+                            }
+                        }
+                    }
+                } footer: {
+                    VStack(alignment: .leading, spacing: 6) {
+                        if let denied { Text(denied).foregroundStyle(.red) }
+                        Text("勾选的会在按「开始备份」时一起存进 SSD；没有改动就不会多存一份。要看或恢复回手机：到「资料」。")
+                    }
+                }
+            }
+            .navigationTitle(Text("一起备份"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("完成") { dismiss() } } }
         }
     }
 }
