@@ -11,35 +11,82 @@ struct DataView: View {
     @State private var path = NavigationPath()
     @State private var summary: [DataRoute: String] = [:]
 
+    @Environment(\.horizontalSizeClass) private var hSize
+    /// iPad / unfolded iPhone Duo: what the right-hand column shows.
+    @State private var selected: DataRoute?
+
     var body: some View {
-        NavigationStack(path: $path) {
-            ScrollView {
-                VStack(spacing: 12) {
-                    header
-                    content
-                }
-                .padding(.bottom, 24)
-            }
-            .background(Theme.bg)
-            .foregroundStyle(Theme.ink)
-            .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: DataRoute.self) { route in
-                if let root = accounts.viewingFolder {
-                    switch route {
-                    case .contacts: ContactsBrowser(root: root)
-                    case .calendar: EventsBrowser(root: root)
-                    case .reminders: RemindersBrowser(root: root)
-                    case .notes: NotesBrowser(root: root)
-                    case .files: FilesBrowser(folder: FileFolder(url: FilesBrowser.root(root), title: String(localized: "文件")))
-                    case .vault: VaultView(account: root)
+        Group {
+            if hSize == .regular {
+                NavigationSplitView {
+                    sidebar
+                        .navigationSplitViewColumnWidth(min: 300, ideal: 340, max: 400)
+                } detail: {
+                    NavigationStack {
+                        if let route = selected, accounts.viewingFolder != nil {
+                            destination(route)
+                        } else {
+                            DetailPlaceholder(icon: "tray.full", text: "在左边选一项，看 SSD 上的备份")
+                        }
                     }
+                    .id(selected)
+                }
+                .navigationSplitViewStyle(.balanced)
+                .background(Theme.bg.ignoresSafeArea())
+            } else {
+                NavigationStack(path: $path) {
+                    sidebar
+                        .navigationDestination(for: DataRoute.self) { destination($0) }
                 }
             }
         }
         .tint(Theme.orange)
         .onAppear { loadSummary() }
-        .onChange(of: accounts.viewingFolder) { _, _ in path = NavigationPath(); loadSummary() }
+        .onChange(of: accounts.viewingFolder) { _, folder in
+            path = NavigationPath()
+            if folder == nil { selected = nil }
+            loadSummary()
+        }
         .sheet(isPresented: $showSetup) { AccountSetupView(startCreating: accounts.accounts.isEmpty) }
+    }
+
+    private var sidebar: some View {
+        ScrollView {
+            VStack(spacing: 12) {
+                header
+                content
+            }
+            .padding(.bottom, 24)
+        }
+        .background(Theme.bg)
+        .foregroundStyle(Theme.ink)
+        .toolbar(.hidden, for: .navigationBar)
+    }
+
+    @ViewBuilder
+    private func destination(_ route: DataRoute) -> some View {
+        if let root = accounts.viewingFolder {
+            switch route {
+            case .contacts: ContactsBrowser(root: root)
+            case .calendar: EventsBrowser(root: root)
+            case .reminders: RemindersBrowser(root: root)
+            case .notes: NotesBrowser(root: root)
+            case .files: FilesBrowser(folder: FileFolder(url: FilesBrowser.root(root), title: String(localized: "文件")))
+            case .vault: VaultView(account: root)
+            }
+        }
+    }
+
+    /// A phone pushes the page; a wide screen shows it in the right-hand column.
+    @ViewBuilder
+    private func routeLink(_ route: DataRoute) -> some View {
+        if hSize == .regular {
+            Button { selected = route } label: { routeRow(route) }
+                .buttonStyle(.plain)
+                .background(selected == route ? Theme.orangeTint : Color.clear)
+        } else {
+            NavigationLink(value: route) { routeRow(route) }
+        }
     }
 
     private var header: some View {
@@ -68,32 +115,37 @@ struct DataView: View {
         } else {
             VStack(spacing: 0) {
                 ForEach(DataRoute.allCases) { route in
-                    NavigationLink(value: route) {
-                        HStack(spacing: 14) {
-                            Image(systemName: route.icon)
-                                .font(.system(size: 20))
-                                .foregroundStyle(Theme.orange)
-                                .frame(width: 40, height: 40)
-                                .background(Theme.orangeTint, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(route.title).font(.system(size: 16, weight: .semibold)).foregroundStyle(Theme.ink)
-                                Text(summary[route] ?? " ").font(.caption).foregroundStyle(Theme.sub).lineLimit(1)
-                            }
-                            Spacer()
-                            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Theme.sub)
-                        }
-                        .padding(.horizontal, 16).padding(.vertical, 12)
-                        .contentShape(Rectangle())
-                    }
+                    routeLink(route)
                     if route != DataRoute.allCases.last { Divider().padding(.leading, 70) }
                 }
             }
             .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .padding(.horizontal, 16)
             Text("在这里看 SSD 上的备份，不会改动手机。每一条都可以分享，或单独恢复回手机；手机上已经有的会跳过。")
                 .font(.caption).foregroundStyle(Theme.sub)
                 .padding(.horizontal, 24)
         }
+    }
+
+    private func routeRow(_ route: DataRoute) -> some View {
+        HStack(spacing: 14) {
+            Image(systemName: route.icon)
+                .font(.system(size: 20))
+                .foregroundStyle(Theme.orange)
+                .frame(width: 40, height: 40)
+                .background(Theme.orangeTint, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            VStack(alignment: .leading, spacing: 3) {
+                Text(route.title).font(.system(size: 16, weight: .semibold)).foregroundStyle(Theme.ink)
+                Text(summary[route] ?? " ").font(.caption).foregroundStyle(Theme.sub).lineLimit(1)
+            }
+            Spacer()
+            if hSize != .regular {
+                Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Theme.sub)
+            }
+        }
+        .padding(.horizontal, 16).padding(.vertical, 12)
+        .contentShape(Rectangle())
     }
 
     private func loadSummary() {

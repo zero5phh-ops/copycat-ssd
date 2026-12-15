@@ -93,3 +93,26 @@ extension View {
 func formatBytes(_ n: Int64) -> String {
     ByteCountFormatter.string(fromByteCount: n, countStyle: .file)
 }
+
+extension View {
+    /// Keeps text and buttons in a column no wider than `maxWidth`, centered, so they
+    /// don't stretch across an iPad or an unfolded iPhone Duo.
+    func readableColumn(_ maxWidth: CGFloat = 560) -> some View {
+        frame(maxWidth: maxWidth).frame(maxWidth: .infinity)
+    }
+}
+
+/// Shown in the right-hand column of a split view before anything is picked.
+struct DetailPlaceholder: View {
+    let icon: String
+    let text: LocalizedStringKey
+    var body: some View {
+        VStack(spacing: 12) {
+            Image(systemName: icon).font(.system(size: 44)).foregroundStyle(Theme.sub.opacity(0.6))
+            Text(text).font(.subheadline).foregroundStyle(Theme.sub).multilineTextAlignment(.center)
+        }
+        .padding(40)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Theme.bg)
+    }
+}

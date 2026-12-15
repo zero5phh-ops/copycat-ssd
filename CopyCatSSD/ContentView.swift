@@ -15,32 +15,45 @@ struct BackupView: View {
     @State private var showExtras = false
     @ObservedObject private var files = FilesBackup.shared
 
+    @Environment(\.horizontalSizeClass) private var hSize
+
     var body: some View {
         ScrollView {
-            VStack(spacing: 14) {
-                header
-                driveCard
-                photoAuthNotice
-                statsCard
-                if files.phase != .idle { filesProgressCard }
-                if engine.phase != .idle { progressCard }
-                if engine.phase == .idle && files.phase == .idle { startButton }
-                if let message = engine.message {
-                    Text(message).font(.subheadline).foregroundStyle(Theme.ink).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
+            Group {
+                if hSize == .regular {
+                    // iPad / unfolded iPhone Duo: where it goes and what goes on the left,
+                    // the numbers and the start button on the right.
+                    VStack(spacing: 18) {
+                        header
+                        HStack(alignment: .top, spacing: 20) {
+                            VStack(spacing: 14) {
+                                driveCard
+                                photoAuthNotice
+                                extrasCard
+                            }
+                            .frame(maxWidth: .infinity)
+                            VStack(spacing: 14) {
+                                runSection
+                                footer
+                            }
+                            .frame(maxWidth: .infinity)
+                        }
+                    }
+                    .frame(maxWidth: 1100)
+                    .padding(.horizontal, 24)
+                    .frame(maxWidth: .infinity)
+                } else {
+                    VStack(spacing: 14) {
+                        header
+                        driveCard
+                        photoAuthNotice
+                        runSection
+                        extrasCard
+                        footer
+                    }
+                    .padding(.horizontal, 16)
                 }
-                extrasCard
-                if !engine.errors.isEmpty { errorsCard }
-                Label("在手机删掉的照片，SSD 里永远保留", systemImage: "lock.fill")
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(Theme.sub)
-                    .padding(.top, 4)
-                Text("备份时请留在这个画面，屏幕不会自动锁。原画质原档；放在 iCloud 的会先下载原档。")
-                    .font(.caption)
-                    .foregroundStyle(Theme.sub)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 20)
             }
-            .padding(.horizontal, 16)
             .padding(.bottom, 24)
         }
         .background(Theme.bg)
@@ -64,6 +77,31 @@ struct BackupView: View {
                 pickError = error.localizedDescription
             }
         }
+    }
+
+    @ViewBuilder
+    private var runSection: some View {
+        statsCard
+        if files.phase != .idle { filesProgressCard }
+        if engine.phase != .idle { progressCard }
+        if engine.phase == .idle && files.phase == .idle { startButton }
+        if let message = engine.message {
+            Text(message).font(.subheadline).foregroundStyle(Theme.ink).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
+        }
+        if !engine.errors.isEmpty { errorsCard }
+    }
+
+    @ViewBuilder
+    private var footer: some View {
+        Label("在手机删掉的照片，SSD 里永远保留", systemImage: "lock.fill")
+            .font(.footnote.weight(.medium))
+            .foregroundStyle(Theme.sub)
+            .padding(.top, 4)
+        Text("备份时请留在这个画面，屏幕不会自动锁。原画质原档；放在 iCloud 的会先下载原档。")
+            .font(.caption)
+            .foregroundStyle(Theme.sub)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 20)
     }
 
     // MARK: Header

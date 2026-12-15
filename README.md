@@ -29,6 +29,9 @@ Free, no ads, no account, no tracking, nothing leaves your phone except to your 
   Exporting the same chat again updates its folder (new media added, the older `_chat.txt` kept in `Earlier exports/`).
   Limits (WhatsApp's): one chat per export, done by hand in WhatsApp; WhatsApp caps an export at about 10,000 messages with media
   (about 40,000 without); each export is a snapshot, so export again later for newer messages.
+- **iPad and iPhone Duo (unfolded)**: works in portrait and landscape and in resizable windows. On a wide screen,
+  Backup shows two columns, the album adds columns instead of enlarging tiles, and Data and WhatsApp use a two-pane
+  layout (list on the left, contents on the right, like Notes). A narrow window or the folded Duo gets the phone layout.
 - **Also back up**: tick contacts, calendar and/or reminders once; every Start Backup then saves them too (.vcf / .ics / .csv).
   If nothing changed since last time, no new file is written.
 - **Files app folders**: under Also Back Up → Add Folder, pick folders from On My iPhone (e.g. Downloads), iCloud Drive or another

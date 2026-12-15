@@ -21,31 +21,74 @@ struct WhatsAppView: View {
     @State private var path: [WARoute] = []
     @FocusState private var searchFocused: Bool
 
+    @Environment(\.horizontalSizeClass) private var hSize
+    /// iPad / unfolded iPhone Duo: the chat open in the right-hand column.
+    @State private var selected: WARoute?
+
     var body: some View {
-        NavigationStack(path: $path) {
-            ScrollView {
-                VStack(spacing: 12) {
-                    header
-                    content
+        Group {
+            if hSize == .regular {
+                NavigationSplitView {
+                    sidebar
+                        .navigationSplitViewColumnWidth(min: 320, ideal: 360, max: 420)
+                } detail: {
+                    NavigationStack {
+                        if let route = selected, accounts.viewingFolder != nil {
+                            ChatView(chat: route.chat, focus: route.focus, highlight: route.highlight)
+                        } else {
+                            DetailPlaceholder(icon: "bubble.left.and.bubble.right", text: "在左边选一个聊天")
+                        }
+                    }
+                    .id(selected)
                 }
-                .padding(.bottom, 24)
-            }
-            .scrollDismissesKeyboard(.immediately)
-            .background(Theme.bg)
-            .foregroundStyle(Theme.ink)
-            .refreshable { await store.reload(root: accounts.viewingFolder) }
-            .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: WARoute.self) { route in
-                ChatView(chat: route.chat, focus: route.focus, highlight: route.highlight)
+                .navigationSplitViewStyle(.balanced)
+                .background(Theme.bg.ignoresSafeArea())
+            } else {
+                NavigationStack(path: $path) {
+                    sidebar
+                        .navigationDestination(for: WARoute.self) { route in
+                            ChatView(chat: route.chat, focus: route.focus, highlight: route.highlight)
+                        }
+                }
             }
         }
         .tint(Theme.orange)
         .onAppear { Task { await store.reload(root: accounts.viewingFolder) } }   // also picks up chats just moved in
-        .onChange(of: accounts.viewingFolder) { _, folder in Task { await store.reload(root: folder) } }
+        .onChange(of: accounts.viewingFolder) { _, folder in
+            if folder == nil { selected = nil }
+            Task { await store.reload(root: folder) }
+        }
         .task(id: "\(query)|\(store.chats.count)|\(store.chats.first?.exported?.timeIntervalSince1970 ?? 0)") { await runSearch() }
         .sheet(isPresented: $showSetup) { AccountSetupView(startCreating: accounts.accounts.isEmpty) }
         .sheet(isPresented: $showHowTo) { HowToSheet() }
         .onChange(of: store.chats) { _, _ in openFromLaunchArgs() }
+    }
+
+    private var sidebar: some View {
+        ScrollView {
+            VStack(spacing: 12) {
+                header
+                content
+            }
+            .padding(.bottom, 24)
+        }
+        .scrollDismissesKeyboard(.immediately)
+        .background(Theme.bg)
+        .foregroundStyle(Theme.ink)
+        .refreshable { await store.reload(root: accounts.viewingFolder) }
+        .toolbar(.hidden, for: .navigationBar)
+    }
+
+    /// A phone pushes the chat; a wide screen shows it in the right-hand column.
+    @ViewBuilder
+    private func chatLink<Label: View>(_ route: WARoute, @ViewBuilder label: () -> Label) -> some View {
+        if hSize == .regular {
+            Button { selected = route } label: { label().contentShape(Rectangle()) }
+                .buttonStyle(.plain)
+                .background(selected == route ? Theme.orangeTint : Color.clear)
+        } else {
+            NavigationLink(value: route, label: label)
+        }
     }
 
     // MARK: Parts
@@ -115,11 +158,12 @@ struct WhatsAppView: View {
     private var chatList: some View {
         VStack(spacing: 0) {
             ForEach(store.chats) { chat in
-                NavigationLink(value: WARoute(chat: chat, focus: nil, highlight: nil)) { ChatRow(chat: chat) }
+                chatLink(WARoute(chat: chat, focus: nil, highlight: nil)) { ChatRow(chat: chat, chevron: hSize != .regular) }
                 if chat.id != store.chats.last?.id { Divider().padding(.leading, 70) }
             }
         }
         .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .padding(.horizontal, 16)
         .safeAreaInset(edge: .bottom) {
             Button { showHowTo = true } label: { Label("再存一个聊天", systemImage: "plus.bubble") }
@@ -137,11 +181,12 @@ struct WhatsAppView: View {
                 sectionTitle(String(localized: "聊天"))
                 VStack(spacing: 0) {
                     ForEach(nameHits) { chat in
-                        NavigationLink(value: WARoute(chat: chat, focus: nil, highlight: nil)) { ChatRow(chat: chat) }
+                        chatLink(WARoute(chat: chat, focus: nil, highlight: nil)) { ChatRow(chat: chat, chevron: hSize != .regular) }
                         if chat.id != nameHits.last?.id { Divider().padding(.leading, 70) }
                     }
                 }
                 .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             }
             sectionTitle(searching ? String(localized: "搜索中…")
                          : hits.count >= 500 ? String(localized: "讯息（前 500 条）") : String(localized: "讯息（\(hits.count) 条）"))
@@ -150,13 +195,14 @@ struct WhatsAppView: View {
             }
             LazyVStack(spacing: 0) {
                 ForEach(hits) { hit in
-                    NavigationLink(value: WARoute(chat: hit.chat, focus: hit.message.id, highlight: q)) {
+                    chatLink(WARoute(chat: hit.chat, focus: hit.message.id, highlight: q)) {
                         HitRow(hit: hit, query: q, showChat: store.chats.count > 1)
                     }
                     if hit.id != hits.last?.id { Divider().padding(.leading, 16) }
                 }
             }
             .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
         .padding(.horizontal, 16)
     }
@@ -196,7 +242,10 @@ struct WhatsAppView: View {
             try? await Task.sleep(for: .milliseconds(600))
             let q = query.trimmingCharacters(in: .whitespaces)
             let found = WhatsAppStore.search(q, in: store.chats)
-            if found.indices.contains(n) { path = [WARoute(chat: found[n].chat, focus: found[n].message.id, highlight: q)] }
+            if found.indices.contains(n) {
+                let route = WARoute(chat: found[n].chat, focus: found[n].message.id, highlight: q)
+                if hSize == .regular { selected = route } else { path = [route] }
+            }
         }
     }
 }
@@ -219,6 +268,7 @@ func senderColor(_ name: String) -> Color {
 
 private struct ChatRow: View {
     let chat: WAChat
+    var chevron = true
     var body: some View {
         HStack(spacing: 12) {
             Text(String(chat.name.prefix(1)).uppercased())
@@ -231,7 +281,9 @@ private struct ChatRow: View {
                 Text(detail).font(.footnote).foregroundStyle(Theme.sub).lineLimit(1)
             }
             Spacer()
-            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Theme.sub)
+            if chevron {
+                Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Theme.sub)
+            }
         }
         .padding(.horizontal, 14).padding(.vertical, 11)
         .contentShape(Rectangle())
@@ -408,6 +460,7 @@ private struct AttachmentView: View {
     @Binding var media: MediaTarget?
     @Binding var share: ShareBundle?
     @State private var thumb: UIImage?
+    @Environment(\.displayScale) private var displayScale
 
     private var url: URL { chat.fileURL(name) }
     private var exists: Bool { FileManager.default.fileExists(atPath: url.path) }
@@ -442,7 +495,7 @@ private struct AttachmentView: View {
             }
             .buttonStyle(.plain)
             .contextMenu { shareButton }
-            .task { thumb = await Self.thumbnail(url) }
+            .task { thumb = await Self.thumbnail(url, scale: displayScale) }
         } else if isAudio {
             VoiceRow(url: url, sizeText: sizeText, share: $share)
                 .contextMenu { shareButton }
@@ -473,9 +526,9 @@ private struct AttachmentView: View {
         return formatBytes(n) + " · " + ext.uppercased()
     }
 
-    static func thumbnail(_ url: URL) async -> UIImage? {
+    static func thumbnail(_ url: URL, scale: CGFloat) async -> UIImage? {
         let req = QLThumbnailGenerator.Request(fileAt: url, size: CGSize(width: 220, height: 220),
-                                               scale: UIScreen.main.scale, representationTypes: .thumbnail)
+                                               scale: scale, representationTypes: .thumbnail)
         return try? await QLThumbnailGenerator.shared.generateBestRepresentation(for: req).uiImage
     }
 }

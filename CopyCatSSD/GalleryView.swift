@@ -31,7 +31,13 @@ struct GalleryView: View {
     static let levels = [2, 3, 5, 7, 11]
 
     private var spacing: CGFloat { columnCount >= 7 ? 1 : columnCount >= 5 ? 2 : 3 }
-    private var columns: [GridItem] { Array(repeating: GridItem(.flexible(), spacing: spacing), count: columnCount) }
+    /// Width the grid has. A wide screen (iPad, unfolded iPhone Duo, landscape) gets more
+    /// columns at the same tile size, instead of the phone's tiles blown up.
+    @State private var gridWidth: CGFloat = 390
+    private var shownColumns: Int {
+        max(columnCount, Int((CGFloat(columnCount) * gridWidth / 430).rounded()))
+    }
+    private var columns: [GridItem] { Array(repeating: GridItem(.flexible(), spacing: spacing), count: shownColumns) }
     private var thumbPixels: CGFloat { columnCount <= 2 ? 600 : columnCount <= 3 ? 320 : columnCount <= 5 ? 200 : 120 }
 
     /// Live feedback while the fingers move; the real change happens on release.
@@ -52,7 +58,7 @@ struct GalleryView: View {
         withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
             columnCount = Self.levels[next]
         }
-        levelHint = String(localized: "\(columnCount) 列")
+        levelHint = String(localized: "\(shownColumns) 列")
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
     }
 
@@ -67,8 +73,9 @@ struct GalleryView: View {
                     Button("新建账号") { showSetup = true }
                         .buttonStyle(PillButtonStyle())
                         .padding(.horizontal, 40)
+                        .readableColumn()
                 } else if accounts.viewingFolder == nil, let account = accounts.viewing {
-                    LockView(account: account)
+                    LockView(account: account).readableColumn()
                 } else if library.loading && library.groups.isEmpty {
                     ProgressView("正在读取 SSD…").padding(.top, 80)
                 } else if visibleGroups.isEmpty {
@@ -102,6 +109,7 @@ struct GalleryView: View {
                 }
             }
             .scrollPosition(id: $anchorID, anchor: .top)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { gridWidth = $0 }
             .simultaneousGesture(pinchGesture)
             .overlay(alignment: .center) {
                 if let levelHint {
@@ -120,7 +128,7 @@ struct GalleryView: View {
             .background(Theme.bg)
             .refreshable { await library.reload(root: library.root) }
             .toolbar(.hidden, for: .navigationBar)
-            .overlay(alignment: .bottom) { if selecting { actionBar } }
+            .overlay(alignment: .bottom) { if selecting { actionBar.readableColumn(620) } }
             .overlay { if let busy { BusyOverlay(text: busy) } }
             .toast($toast)
         }
@@ -190,6 +198,7 @@ struct GalleryView: View {
                     ForEach(Filter.allCases, id: \.self) { Text(LocalizedStringKey($0.rawValue)) }
                 }
                 .pickerStyle(.segmented)
+                .frame(maxWidth: 420)
                 }
             } else {
                 Text("点一下选，再点一下取消").font(.footnote).foregroundStyle(Theme.sub)
