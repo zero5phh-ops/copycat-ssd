@@ -19,7 +19,7 @@ enum SharedInbox {
         defaults?.set(name, forKey: "myName")
     }
 
-    /// Moves everything waiting in the inbox onto the drive. Returns how many notes moved.
+    /// Moves everything waiting in the inbox onto the drive. Returns how many notes / chats moved.
     /// Only the inbox copy (inside the app) is removed, and only after the move succeeded.
     @discardableResult
     static func flush(root: URL, myFolder: String?) -> Int {
@@ -37,6 +37,15 @@ enum SharedInbox {
                 guard (try? fm.createDirectory(at: destDir, withIntermediateDirectories: true)) != nil else { continue }
                 for item in (try? fm.contentsOfDirectory(at: kind, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])) ?? [] {
                     if item.pathExtension == "part" { continue }
+                    if kind.lastPathComponent == WhatsAppArchive.kind {
+                        // A chat folder: update the same chat on the SSD instead of making "<name> 2".
+                        let dest = destDir.appendingPathComponent(item.lastPathComponent, isDirectory: true)
+                        if (try? WhatsAppArchive.merge(item, into: dest)) != nil {
+                            try? fm.removeItem(at: item)   // the inbox copy inside the app, never the SSD
+                            moved += 1
+                        }
+                        continue
+                    }
                     let dest = unique(destDir.appendingPathComponent(item.lastPathComponent))
                     let part = dest.appendingPathExtension("part")
                     do {

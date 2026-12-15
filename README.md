@@ -1,11 +1,11 @@
 # CopyCat SSD
 
 Back up your iPhone to a USB SSD: photos and videos at full quality, plus contacts,
-calendar, reminders and shared notes. Plug in, tap one button; next time it only copies
+calendar, reminders, shared notes and WhatsApp chats. Plug in, tap one button; next time it only copies
 what is new. Everything lands as **plain files**, so you can open the drive later in the
 Files app, on a Mac or on Windows, without this app.
 
-把 iPhone 备份到 USB SSD：原画质照片和视频，还有联系人、日历、提醒事项和分享进来的备忘录。
+把 iPhone 备份到 USB SSD：原画质照片和视频，还有联系人、日历、提醒事项、分享进来的备忘录和 WhatsApp 聊天。
 插上按一下，下次只备份新的。备份出来都是普通档案，以后插上用「文件」App 或电脑就能直接看。
 
 Free, no ads, no account, no tracking, nothing leaves your phone except to your own drive.
@@ -23,6 +23,12 @@ Free, no ads, no account, no tracking, nothing leaves your phone except to your 
 - **Album**: browse the SSD by month, pinch to change the grid like Photos, full-screen viewer with pinch zoom.
 - **Restore** chosen photos/videos, a whole month or everything into the Photos app (anything already on the phone is skipped),
   **duplicate**, simple **colour adjust** (saved as a new file).
+- **WhatsApp chats**: in WhatsApp open a chat → tap its name → **Export Chat** → share to **CopyCat SSD**. The export is
+  unzipped into `Accounts/<name>/WhatsApp/<chat>/` (`_chat.txt` + photos, voice messages, videos, documents). The **WhatsApp**
+  tab searches every saved chat by word or name and opens the chat at that message; photos, videos and voice messages open in the app.
+  Exporting the same chat again updates its folder (new media added, the older `_chat.txt` kept in `Earlier exports/`).
+  Limits (WhatsApp's): one chat per export, done by hand in WhatsApp; WhatsApp caps an export at about 10,000 messages with media
+  (about 40,000 without); each export is a snapshot, so export again later for newer messages.
 - **Import back**: contacts, calendar and reminders from a backup on the SSD into the phone (new phone, or after a mistake).
   Anything already on the phone is skipped, so importing twice is safe. Notes can't be imported: iOS doesn't let apps write to Notes.
 - **English and Chinese**: follows the phone's language.
@@ -42,6 +48,7 @@ Free, no ads, no account, no tracking, nothing leaves your phone except to your 
     Calendar/calendar-2026-12-14_1530.ics
     Reminders/reminders-2026-12-14_1530.ics / .csv
     Notes/2026-12-14 1530 Shopping list.txt
+    WhatsApp/Mum/_chat.txt                ← one folder per exported chat, with its media
     .ssd-backup/done.tsv                 ← what is already backed up
   .ssd-backup/accounts.json              ← names + salted password hashes
 ```
@@ -53,7 +60,7 @@ Free, no ads, no account, no tracking, nothing leaves your phone except to your 
 ## Limits (iOS rules)
 
 - Cannot start by itself when the drive is plugged in; open the app and tap Start, and stay in the app while it runs.
-- Cannot read WhatsApp, Messages or other apps' data; use a computer backup for those.
+- Cannot read WhatsApp, Messages or other apps' data by itself; WhatsApp chats come in one at a time through WhatsApp's Export Chat.
 - Notes can only be added one at a time through the share sheet.
 
 ## Support

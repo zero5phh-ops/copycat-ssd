@@ -137,6 +137,64 @@
         }
       }
     },
+    "%lld 个聊天": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld chat"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld chats"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个聊天"
+          }
+        }
+      }
+    },
+    "%lld 个附件": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld attachment"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld attachments"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个附件"
+          }
+        }
+      }
+    },
     "%lld 列": {
       "extractionState": "manual",
       "localizations": {
@@ -150,6 +208,35 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld 列"
+          }
+        }
+      }
+    },
+    "%lld 条讯息": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld message"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld messages"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 条讯息"
           }
         }
       }
@@ -201,6 +288,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "SSD 上还没有账号。新建一个，每个人的照片分开放。"
+          }
+        }
+      }
+    },
+    "SSD 上还没有账号。新建一个，每个人的资料分开放。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No accounts on the SSD yet. Create one; each person's files are kept apart."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSD 上还没有账号。新建一个，每个人的资料分开放。"
           }
         }
       }
@@ -715,6 +819,23 @@
         }
       }
     },
+    "再存一个聊天": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save another chat"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再存一个聊天"
+          }
+        }
+      }
+    },
     "再输入一次密码": {
       "extractionState": "manual",
       "localizations": {
@@ -902,6 +1023,40 @@
         }
       }
     },
+    "在 WhatsApp 打开要存的聊天，点最上面的名字。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In WhatsApp, open the chat and tap its name at the top."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 WhatsApp 打开要存的聊天，点最上面的名字。"
+          }
+        }
+      }
+    },
+    "在分享选单里选「CopyCat SSD」。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the share sheet, choose “CopyCat SSD”."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在分享选单里选「CopyCat SSD」。"
+          }
+        }
+      }
+    },
     "在别人的手机打开你的相簿时要用这个密码。忘了密码也不会丢照片：SSD 插电脑就能看到 Accounts/你的名字/ 里的档案。": {
       "extractionState": "manual",
       "localizations": {
@@ -1068,6 +1223,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "失败的项目（%lld）"
+          }
+        }
+      }
+    },
+    "存好后可以在这里搜索所有聊天、看照片、听语音。同一个聊天再导出一次会更新它，旧的也会留着。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Once saved, you can search all chats here, see photos and play voice messages. Exporting the same chat again updates it; the older copy is kept too."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "存好后可以在这里搜索所有聊天、看照片、听语音。同一个聊天再导出一次会更新它，旧的也会留着。"
           }
         }
       }
@@ -1412,19 +1584,19 @@
         }
       }
     },
-    "已把分享的 %lld 条笔记存进 SSD": {
+    "已把分享的 %lld 项存进 SSD": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saved %lld shared notes to the SSD"
+            "value": "Moved %lld shared items onto the SSD"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已把分享的 %lld 条笔记存进 SSD"
+            "value": "已把分享的 %lld 项存进 SSD"
           }
         }
       }
@@ -1514,6 +1686,23 @@
         }
       }
     },
+    "往下拉，点「导出聊天」，选「附加媒体」（要照片和语音）或「不含媒体」。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scroll down, tap “Export Chat”, then “Attach Media” (to keep photos and voice messages) or “Without Media”."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "往下拉，点「导出聊天」，选「附加媒体」（要照片和语音）或「不含媒体」。"
+          }
+        }
+      }
+    },
     "待备份": {
       "extractionState": "manual",
       "localizations": {
@@ -1527,6 +1716,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "待备份"
+          }
+        }
+      }
+    },
+    "怎么存 WhatsApp 聊天": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How to save WhatsApp chats"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "怎么存 WhatsApp 聊天"
           }
         }
       }
@@ -1718,6 +1924,23 @@
         }
       }
     },
+    "把 WhatsApp 聊天存到 SSD": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save WhatsApp chats to the SSD"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把 WhatsApp 聊天存到 SSD"
+          }
+        }
+      }
+    },
     "把这份备份写回手机。手机上已经有的会跳过。": {
       "extractionState": "manual",
       "localizations": {
@@ -1837,6 +2060,23 @@
         }
       }
     },
+    "插上 SSD 就能看到存好的聊天": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plug in the SSD to see your saved chats"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "插上 SSD 就能看到存好的聊天"
+          }
+        }
+      }
+    },
     "插上 SSD，再选一个资料夹": {
       "extractionState": "manual",
       "localizations": {
@@ -1867,6 +2107,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "插上就备份，只复制新的"
+          }
+        }
+      }
+    },
+    "搜索中…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Searching…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索中…"
+          }
+        }
+      }
+    },
+    "搜索所有聊天：关键字、人名": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search all chats: words, names"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索所有聊天：关键字、人名"
           }
         }
       }
@@ -2092,6 +2366,23 @@
         }
       }
     },
+    "没有找到「%@」": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing found for “%@”"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有找到「%@」"
+          }
+        }
+      }
+    },
     "没有提醒事项权限：到 设置 → CopyCat SSD → 提醒事项 打开": {
       "extractionState": "manual",
       "localizations": {
@@ -2228,6 +2519,23 @@
         }
       }
     },
+    "清除": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除"
+          }
+        }
+      }
+    },
     "点一下选，再点一下取消": {
       "extractionState": "manual",
       "localizations": {
@@ -2347,6 +2655,40 @@
         }
       }
     },
+    "系统讯息": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System message"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系统讯息"
+          }
+        }
+      }
+    },
+    "聊天": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chats"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聊天"
+          }
+        }
+      }
+    },
     "联系人 %lld 个 → Contacts/%@": {
       "extractionState": "manual",
       "localizations": {
@@ -2432,6 +2774,40 @@
         }
       }
     },
+    "讯息（%lld 条）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messages (%lld)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "讯息（%lld 条）"
+          }
+        }
+      }
+    },
+    "讯息（前 500 条）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messages (first 500)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "讯息（前 500 条）"
+          }
+        }
+      }
+    },
     "记不住这个资料夹：%@": {
       "extractionState": "manual",
       "localizations": {
@@ -2462,6 +2838,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "设为这台手机的账号（备份存进去）"
+          }
+        }
+      }
+    },
+    "语音讯息": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice message"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "语音讯息"
           }
         }
       }
@@ -2802,6 +3195,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "锁上"
+          }
+        }
+      }
+    },
+    "附件不在这次导出里：%@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attachment not in this export: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "附件不在这次导出里：%@"
+          }
+        }
+      }
+    },
+    "限制：一次只能导出一个聊天，要在 WhatsApp 里自己点。WhatsApp 带媒体最多导出约 1 万条讯息（不含媒体约 4 万条）。每次导出是当时的快照，之后的新讯息要再导出一次。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limits: one chat per export, started by hand in WhatsApp. WhatsApp exports at most about 10,000 messages with media (about 40,000 without). Each export is a snapshot; export again to add newer messages."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "限制：一次只能导出一个聊天，要在 WhatsApp 里自己点。WhatsApp 带媒体最多导出约 1 万条讯息（不含媒体约 4 万条）。每次导出是当时的快照，之后的新讯息要再导出一次。"
           }
         }
       }

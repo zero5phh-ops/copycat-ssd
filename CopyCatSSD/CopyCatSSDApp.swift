@@ -25,7 +25,8 @@ struct RootView: View {
     @EnvironmentObject private var accounts: AccountStore
     @Environment(\.scenePhase) private var scenePhase
     @State private var inboxToast: String?
-    @State private var tab = ProcessInfo.processInfo.arguments.contains("-albumTab") ? 1 : 0
+    @State private var tab = ProcessInfo.processInfo.arguments.contains("-albumTab") ? 1
+        : ProcessInfo.processInfo.arguments.contains("-whatsappTab") ? 2 : 0
 
     private let poll = Timer.publish(every: 2, on: .main, in: .common).autoconnect()
 
@@ -37,6 +38,9 @@ struct RootView: View {
             GalleryView()
                 .tabItem { Label("相簿", systemImage: "photo.on.rectangle") }
                 .tag(1)
+            WhatsAppView()
+                .tabItem { Label("WhatsApp", systemImage: "bubble.left.and.bubble.right") }
+                .tag(2)
         }
         .tint(Theme.orange)
         .preferredColorScheme(.light)
@@ -67,15 +71,36 @@ struct RootView: View {
         }
         .task {
             accounts.refreshBiometry()
+            #if DEBUG
+            Self.debugShareWhatsApp()
+            #endif
             driveChanged()
         }
     }
+
+    #if DEBUG
+    /// `-shareWhatsApp <file.zip>` (simulator tests): the share extension's path when the
+    /// SSD can't be reached from it — unzip into the inbox — so the flush below moves it.
+    private static func debugShareWhatsApp() {
+        let a = ProcessInfo.processInfo.arguments
+        guard let i = a.firstIndex(of: "-shareWhatsApp"), a.indices.contains(i + 1),
+              let inbox = SharedInbox.inbox else { return }
+        let file = URL(fileURLWithPath: a[i + 1])
+        let tmp = FileManager.default.temporaryDirectory
+        guard let staged = try? WhatsAppArchive.stage(files: [file], in: tmp) else { print("shareWhatsApp: not a chat"); return }
+        let owner = SharedInbox.defaults?.string(forKey: "myFolder") ?? "_"
+        let dest = inbox.appendingPathComponent(owner).appendingPathComponent(WhatsAppArchive.kind).appendingPathComponent(staged.name)
+        let merged = try? WhatsAppArchive.merge(staged.folder, into: dest)
+        try? FileManager.default.removeItem(at: staged.folder)
+        print("shareWhatsApp: \(staged.name) \(staged.messages) messages, \(staged.media) media, added \(merged?.added ?? -1)")
+    }
+    #endif
 
     private func driveChanged() {
         accounts.load(root: drive.availableURL)
         if let root = drive.availableURL {
             let moved = SharedInbox.flush(root: root, myFolder: accounts.me?.folder)
-            if moved > 0 { inboxToast = String(localized: "已把分享的 \(moved) 条笔记存进 SSD") }
+            if moved > 0 { inboxToast = String(localized: "已把分享的 \(moved) 项存进 SSD") }
         }
         engine.refreshCounts(root: accounts.myFolder)
         Task { await library.reload(root: accounts.viewingFolder) }

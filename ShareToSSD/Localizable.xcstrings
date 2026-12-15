@@ -1,6 +1,23 @@
 {
   "sourceLanguage": "zh-Hans",
   "strings": {
+    "%lld 条讯息 · %lld 个附件": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messages: %1$lld · attachments: %2$lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 条讯息 · %lld 个附件"
+          }
+        }
+      }
+    },
     "SSD 现在连不上。下次插上 SSD 并打开 CopyCat SSD，会自动搬进%@ Notes 资料夹。": {
       "extractionState": "manual",
       "localizations": {
@@ -14,6 +31,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "SSD 现在连不上。下次插上 SSD 并打开 CopyCat SSD，会自动搬进%@ Notes 资料夹。"
+          }
+        }
+      }
+    },
+    "SSD 现在连不上。下次插上 SSD 并打开 CopyCat SSD，会自动搬进%@ WhatsApp 资料夹。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The SSD can't be reached right now. Next time you plug it in and open CopyCat SSD, this chat moves into %@WhatsApp folder by itself."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSD 现在连不上。下次插上 SSD 并打开 CopyCat SSD，会自动搬进%@ WhatsApp 资料夹。"
           }
         }
       }
@@ -167,6 +201,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "笔记"
+          }
+        }
+      }
+    },
+    "这个 WhatsApp 导出档打不开：%@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't open this WhatsApp export: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个 WhatsApp 导出档打不开：%@"
           }
         }
       }

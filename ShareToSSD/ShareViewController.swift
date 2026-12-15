@@ -6,6 +6,7 @@ import UniformTypeIdentifiers
 /// phone's account on the SSD, `Accounts/<name>/Notes/`. If the SSD can't be
 /// reached from here, it is kept in the app group's Inbox and the app moves it
 /// onto the SSD the next time it runs with the drive plugged in.
+/// A WhatsApp "Export Chat" goes to `Accounts/<name>/WhatsApp/<chat>/` instead, unzipped.
 final class ShareViewController: UIViewController {
     private let model = ShareModel()
 
@@ -33,7 +34,13 @@ final class ShareModel: ObservableObject {
     func save(_ items: [NSExtensionItem]) async {
         do {
             let note = try await Collector.collect(items)
-            let result = try NoteWriter.write(note)
+            let staged: WhatsAppArchive.Staged?
+            do {
+                staged = try WhatsAppArchive.stage(files: note.files, in: FileManager.default.temporaryDirectory)
+            } catch {
+                throw ShareError("这个 WhatsApp 导出档打不开：\(error.localizedDescription)")
+            }
+            let result = try staged.map { try WhatsAppWriter.write($0) } ?? NoteWriter.write(note)
             state = .done(result.onSSD ? String(localized: "已存到 SSD") : String(localized: "先存在手机里"), result.detail)
         } catch {
             state = .failed(error.localizedDescription)
@@ -162,6 +169,25 @@ enum NoteWriter {
 
     struct Result { let onSSD: Bool; let detail: String }
 
+    /// The SSD folder for this phone's account, while the drive can be opened from here.
+    /// Call `stop` when done writing.
+    static func openSSD() -> (root: URL, account: URL, stop: () -> Void)? {
+        let defaults = UserDefaults(suiteName: group)
+        let account = defaults?.string(forKey: "myFolder")
+        guard let data = defaults?.data(forKey: "driveBookmark") else { return nil }
+        var stale = false
+        guard let root = try? URL(resolvingBookmarkData: data, options: [], relativeTo: nil, bookmarkDataIsStale: &stale) else { return nil }
+        let ok = root.startAccessingSecurityScopedResource()
+        var isDir: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: root.path, isDirectory: &isDir), isDir.boolValue else {
+            if ok { root.stopAccessingSecurityScopedResource() }
+            return nil
+        }
+        var dir = root
+        if let account { dir = dir.appendingPathComponent("Accounts").appendingPathComponent(account) }
+        return (root, dir, { if ok { root.stopAccessingSecurityScopedResource() } })
+    }
+
     static func write(_ note: SharedNote) throws -> Result {
         let defaults = UserDefaults(suiteName: group)
         let account = defaults?.string(forKey: "myFolder")
@@ -240,5 +266,38 @@ enum NoteWriter {
         for bad in ["/", ":", "\\", "?", "*", "\"", "<", ">", "|"] { t = t.replacingOccurrences(of: bad, with: " ") }
         if t.hasPrefix(".") { t = "_" + t }
         return String(t.prefix(40)).trimmingCharacters(in: .whitespaces)
+    }
+}
+
+/// A WhatsApp export → `Accounts/<name>/WhatsApp/<chat>/` on the SSD, or the inbox when
+/// the SSD can't be reached. Exporting the same chat again updates that folder.
+enum WhatsAppWriter {
+    static func write(_ chat: WhatsAppArchive.Staged) throws -> NoteWriter.Result {
+        let defaults = UserDefaults(suiteName: NoteWriter.group)
+        let account = defaults?.string(forKey: "myFolder")
+        let accountName = defaults?.string(forKey: "myName")
+        defer { try? FileManager.default.removeItem(at: chat.folder) }   // the extension's temp copy
+        let counts = String(localized: "\(chat.messages) 条讯息 · \(chat.media) 个附件")
+
+        if let ssd = NoteWriter.openSSD() {
+            defer { ssd.stop() }
+            let dest = ssd.account.appendingPathComponent(WhatsAppArchive.kind, isDirectory: true)
+                .appendingPathComponent(chat.name, isDirectory: true)
+            if (try? WhatsAppArchive.merge(chat.folder, into: dest)) != nil {
+                let path = (account.map { "Accounts/\($0)/" } ?? "") + "WhatsApp/\(chat.name)/"
+                return NoteWriter.Result(onSSD: true, detail: path + "\n" + counts)
+            }
+        }
+
+        guard let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: NoteWriter.group) else {
+            throw ShareError("打不开 CopyCat SSD 的资料夹")
+        }
+        let dest = container.appendingPathComponent("Inbox", isDirectory: true)
+            .appendingPathComponent(account ?? "_", isDirectory: true)
+            .appendingPathComponent(WhatsAppArchive.kind, isDirectory: true)
+            .appendingPathComponent(chat.name, isDirectory: true)
+        try WhatsAppArchive.merge(chat.folder, into: dest)
+        let who = accountName.map { String(localized: "「\($0)」的") } ?? ""
+        return NoteWriter.Result(onSSD: false, detail: String(localized: "SSD 现在连不上。下次插上 SSD 并打开 CopyCat SSD，会自动搬进\(who) WhatsApp 资料夹。") + "\n" + counts)
     }
 }
