@@ -3,7 +3,7 @@ import CoreImage
 import SwiftUI
 
 struct ViewerView: View {
-    let items: [LibItem]
+    @State var items: [LibItem]
     @State var index: Int
 
     @Environment(\.dismiss) private var dismiss
@@ -19,6 +19,7 @@ struct ViewerView: View {
     @State private var drag: CGSize = .zero
     @State private var showChrome = true
     @State private var zoomed = false
+    @State private var confirmDelete = false
 
     private var item: LibItem { items[index] }
 
@@ -92,6 +93,13 @@ struct ViewerView: View {
             if !item.isVideo { barButton("调色", "slider.horizontal.3") { adjusting = true } }
             barButton("复制", "plus.square.on.square") { Task { await doDuplicate() } }
             barButton("恢复到相簿", "arrow.uturn.backward.circle") { Task { await doRestore() } }
+            barButton("删除", "trash") { confirmDelete = true }
+                .confirmationDialog(Text("从 SSD 删除这一项？"), isPresented: $confirmDelete, titleVisibility: .visible) {
+                    Button("删除", role: .destructive) { Task { await doDelete() } }
+                    Button("取消", role: .cancel) {}
+                } message: {
+                    Text("会移到「最近删除」，可以放回。手机相簿里的不受影响。")
+                }
         }
         .padding(.horizontal, 12)
         .padding(.top, 10)
@@ -169,6 +177,26 @@ struct ViewerView: View {
             toast = "❌ " + error.localizedDescription
         }
         busy = nil
+    }
+
+    private func doDelete() async {
+        guard let account = library.root else { return }
+        busy = String(localized: "删除中…")
+        player?.pause()
+        player = nil
+        let gone = index
+        let ok = await PhotoTrash.delete([item], account: account) == 1
+        busy = nil
+        guard ok else { toast = String(localized: "❌ 没法删除，请看看 SSD 还连着吗"); return }
+        if items.count == 1 {
+            dismiss()
+        } else {
+            // Step off the last photo before removing it, so the index always exists.
+            if gone == items.count - 1 { index = gone - 1 }
+            items.remove(at: gone)
+            toast = String(localized: "已移到「最近删除」")
+        }
+        await library.reload(root: library.root)
     }
 
     private func doRestore() async {

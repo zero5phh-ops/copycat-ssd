@@ -83,10 +83,7 @@ struct ContactsBrowser: View {
         .overlay(alignment: .trailing) {
             if sections.count > 1 {
                 LetterIndex(letters: LetterIndex.all) { letter in
-                    // A letter with nobody jumps to the next one that has someone.
-                    let have = sections.map(\.letter)
-                    let target = have.first { ($0 == "#" ? "~" : $0) >= (letter == "#" ? "~" : letter) } ?? have.last
-                    if let target { proxy.scrollTo(target, anchor: .top) }
+                    if let target = LetterIndex.nearest(letter, in: sections.map(\.letter)) { proxy.scrollTo(target, anchor: .top) }
                 }
             }
         }
@@ -260,6 +257,15 @@ struct LetterIndex: View {
     static let all = (65...90).map { String(UnicodeScalar($0)) } + ["#"]
     let letters: [String]
     let jump: (String) -> Void
+
+    /// "#" sorts last.
+    static func order(_ letter: String) -> String { letter == "#" ? "~" : letter }
+
+    /// A letter with nothing under it goes to the next one that has something.
+    static func nearest(_ letter: String, in have: [String]) -> String? {
+        have.first { order($0) >= order(letter) } ?? have.last
+    }
+
     @State private var last: String?
 
     var body: some View {

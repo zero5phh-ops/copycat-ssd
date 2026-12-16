@@ -317,6 +317,7 @@ struct Login: Identifiable, Hashable {
 
     var host: String { URL(string: url)?.host() ?? url }
     var name: String { !title.isEmpty ? title : !host.isEmpty ? host : username }
+    var letter: String { ContactsBrowser.letter(name) }
 }
 
 /// Reads the CSV that Mac Passwords (Title,URL,Username,Password,Notes,OTPAuth),
@@ -398,8 +399,16 @@ struct PasswordsBrowser: View {
         return logins.filter { $0.name.localizedCaseInsensitiveContains(q) || $0.username.localizedCaseInsensitiveContains(q) || $0.url.localizedCaseInsensitiveContains(q) }
     }
 
+    private var sections: [(letter: String, logins: [Login])] {
+        Dictionary(grouping: shown, by: \.letter)
+            .map { (letter: $0.key, logins: $0.value) }
+            .sorted { LetterIndex.order($0.letter) < LetterIndex.order($1.letter) }
+    }
+
     var body: some View {
         let versions = Self.versions(vault.list(account))
+        let sections = sections
+        ScrollViewReader { proxy in
         List {
             if versions.count > 1 {
                 Picker(selection: $selected) {
@@ -408,14 +417,27 @@ struct PasswordsBrowser: View {
             }
             if let error { Text(error).foregroundStyle(.red) }
             if versions.isEmpty { Text("还没有导入密码。").foregroundStyle(Theme.sub) }
-            ForEach(shown) { l in
-                NavigationLink { LoginDetail(login: l) } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(l.name).foregroundStyle(Theme.ink)
-                        Text(l.username).font(.caption).foregroundStyle(Theme.sub)
+            ForEach(sections, id: \.letter) { section in
+                Section(section.letter) {
+                    ForEach(section.logins) { l in
+                        NavigationLink { LoginDetail(login: l) } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(l.name).foregroundStyle(Theme.ink)
+                                Text(l.username).font(.caption).foregroundStyle(Theme.sub)
+                            }
+                        }
                     }
                 }
+                .id(section.letter)
             }
+        }
+        .overlay(alignment: .trailing) {
+            if sections.count > 1 {
+                LetterIndex(letters: LetterIndex.all) { letter in
+                    if let target = LetterIndex.nearest(letter, in: sections.map(\.letter)) { proxy.scrollTo(target, anchor: .top) }
+                }
+            }
+        }
         }
         .navigationTitle(Text("密码（\(logins.count)）"))
         .navigationBarTitleDisplayMode(.inline)

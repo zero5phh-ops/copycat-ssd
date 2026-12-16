@@ -122,7 +122,8 @@ final class Thumbs: @unchecked Sendable {
     init() { cache.countLimit = 600 }
 
     func image(for item: LibItem, maxPixel: CGFloat) async -> UIImage? {
-        let key = "\(item.id)#\(Int(maxPixel))" as NSString
+        // Full path and size: another account, or a new file under an old name, is another picture.
+        let key = "\(item.url.path)#\(item.size)#\(Int(maxPixel))" as NSString
         if let hit = cache.object(forKey: key) { return hit }
         let img: UIImage?
         if item.isVideo {

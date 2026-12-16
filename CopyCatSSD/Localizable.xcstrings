@@ -6326,6 +6326,256 @@
           }
         }
       }
+    },
+    "没有删除的照片": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Deleted Photos"
+          }
+        }
+      }
+    },
+    "这些照片还在 SSD 上，可以放回相簿。不会自动清空；要腾出空间，选了再按「永久删除」。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These are still on the SSD and can go back to the album. They are never cleared automatically; to free up space, select them and tap Delete Permanently."
+          }
+        }
+      }
+    },
+    "放回相簿": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Put Back"
+          }
+        }
+      }
+    },
+    "永久删除": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete Permanently"
+          }
+        }
+      }
+    },
+    "永久删除 %lld 项？": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Delete %lld item permanently?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Delete %lld items permanently?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "会从 SSD 上删掉，没办法找回。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They will be removed from the SSD and can’t be recovered."
+          }
+        }
+      }
+    },
+    "最近删除": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recently Deleted"
+          }
+        }
+      }
+    },
+    "全选": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select All"
+          }
+        }
+      }
+    },
+    "取消全选": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deselect All"
+          }
+        }
+      }
+    },
+    "❌ 有 %lld 项没成功": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "❌ %lld item failed"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "❌ %lld items failed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "已永久删除 %lld 项": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Permanently deleted %lld item"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Permanently deleted %lld items"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "✅ 已放回 %lld 项": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "✅ Put back %lld item"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "✅ Put back %lld items"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "删除": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        }
+      }
+    },
+    "从 SSD 删除这一项？": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this item from the SSD?"
+          }
+        }
+      }
+    },
+    "从 SSD 删除 %lld 项？": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Delete %lld item from the SSD?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Delete %lld items from the SSD?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "会移到「最近删除」，可以放回。手机相簿里的不受影响。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It moves to Recently Deleted, where you can put it back. Your phone’s Photos app isn’t affected."
+          }
+        }
+      }
+    },
+    "删除中…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting…"
+          }
+        }
+      }
+    },
+    "❌ 没法删除，请看看 SSD 还连着吗": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "❌ Couldn’t delete. Check that the SSD is still connected."
+          }
+        }
+      }
+    },
+    "已移到「最近删除」": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moved to Recently Deleted"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

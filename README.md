@@ -22,7 +22,8 @@ Free, no ads, no account, no tracking, nothing leaves your phone except to your 
   contacts (`.vcf`), calendar (`.ics`), reminders (`.ics` + Excel-friendly `.csv`).
 - **Notes**: Apple gives apps no access to Notes, so share a note to **CopyCat SSD** from the share sheet.
   Text becomes a `.txt`; a note with pictures becomes a folder with `note.txt` and the pictures.
-- **Never deletes**: deleting a photo on the phone never removes it from the SSD.
+- **Never deletes by itself**: deleting a photo on the phone never removes it from the SSD. To remove one from the SSD, use
+  Delete in the album: it moves to `Recently Deleted/` on the SSD, where you can put it back or delete it permanently.
 - **Album**: browse the SSD by month, pinch to change the grid like Photos, full-screen viewer with pinch zoom.
 - **Restore** chosen photos/videos, a whole month or everything into the Photos app (anything already on the phone is skipped),
   **duplicate**, simple **colour adjust** (saved as a new file).

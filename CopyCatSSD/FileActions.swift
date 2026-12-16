@@ -6,8 +6,8 @@ import ImageIO
 import Photos
 import UniformTypeIdentifiers
 
-/// Everything the album does to files. Nothing here ever deletes or overwrites
-/// a file on the SSD: every edit or duplicate is a NEW file next to the original.
+/// What the album does to files. Nothing here deletes or overwrites a file on the
+/// SSD: every edit or duplicate is a NEW file next to the original. (Deleting is PhotoTrash.)
 enum FileActions {
 
     // MARK: Duplicate

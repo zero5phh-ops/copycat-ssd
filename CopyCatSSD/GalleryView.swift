@@ -20,6 +20,13 @@ struct GalleryView: View {
     @State private var anchorID: String?
     @State private var levelHint: String?
     @State private var bulk: BulkRestore?
+    @State private var confirmDelete = false
+    @State private var trash: TrashTarget?
+
+    struct TrashTarget: Identifiable {
+        let account: URL
+        var id: URL { account }
+    }
 
     struct BulkRestore: Identifiable {
         let id = UUID()
@@ -136,6 +143,10 @@ struct GalleryView: View {
             ViewerView(items: target.items, index: target.index)
                 .preferredColorScheme(.dark)   // white status bar over the black viewer
         }
+        .sheet(item: $trash) { t in
+            RecentlyDeletedView(account: t.account) { await library.reload(root: library.root) }
+        }
+        .onChange(of: accounts.viewingFolder) { _, folder in if folder == nil { trash = nil } }
         .sheet(isPresented: $showSetup) { AccountSetupView(startCreating: accounts.accounts.isEmpty) }
         .onChange(of: accounts.viewingID) { _, _ in
             selecting = false
@@ -161,12 +172,16 @@ struct GalleryView: View {
                 Text(selecting ? "已选 \(selected.count) 项" : "相簿")
                     .font(.system(size: selecting ? 28 : 32, weight: .bold))
                 Spacer()
-                if accounts.viewingFolder != nil && library.total > 0 && !selecting {
+                if let account = accounts.viewingFolder, !selecting {
                     Menu {
+                        if library.total > 0 {
                         Button { askBulk(nil) } label: { Label("全部恢复到手机相簿", systemImage: "arrow.uturn.backward") }
                         Menu("恢复某个月到手机相簿") {
                             ForEach(library.groups) { g in Button(g.title) { askBulk(g) } }
                         }
+                        Divider()
+                        }
+                        Button { trash = TrashTarget(account: account) } label: { Label("最近删除", systemImage: "trash") }
                     } label: {
                         Image(systemName: "ellipsis.circle").font(.system(size: 21))
                     }
@@ -228,6 +243,13 @@ struct GalleryView: View {
             HStack {
                 Button("复制一份") { Task { await duplicateSelected() } }.frame(maxWidth: .infinity)
                 Button("分享") { Task { await shareSelected() } }.frame(maxWidth: .infinity)
+                Button("删除") { confirmDelete = true }.foregroundStyle(.red).frame(maxWidth: .infinity)
+                    .confirmationDialog(Text("从 SSD 删除 \(selected.count) 项？"), isPresented: $confirmDelete, titleVisibility: .visible) {
+                        Button("删除", role: .destructive) { Task { await deleteSelected() } }
+                        Button("取消", role: .cancel) {}
+                    } message: {
+                        Text("会移到「最近删除」，可以放回。手机相簿里的不受影响。")
+                    }
             }
             .font(.system(size: 15, weight: .semibold))
             .foregroundStyle(Theme.orange)
@@ -320,6 +342,18 @@ struct GalleryView: View {
         selecting = false
         selected.removeAll()
         await library.reload(root: library.root)
+    }
+
+    private func deleteSelected() async {
+        guard let account = library.root else { return }
+        let items = selectedItems
+        busy = String(localized: "删除中…")
+        let ok = await PhotoTrash.delete(items, account: account)
+        selecting = false
+        selected.removeAll()
+        await library.reload(root: library.root)
+        busy = nil
+        toast = ok == items.count ? String(localized: "已移到「最近删除」") : String(localized: "❌ 有 \(items.count - ok) 项没成功")
     }
 
     private func shareSelected() async {
