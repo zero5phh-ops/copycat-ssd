@@ -49,6 +49,7 @@ struct RootView: View {
         .tint(Theme.orange)
         .preferredColorScheme(.light)
         .toast($inboxToast)
+        .passwordTransfer()
         .onReceive(poll) { _ in
             guard engine.phase == .idle else { return }
             let was = drive.isAvailable

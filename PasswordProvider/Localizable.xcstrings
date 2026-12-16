@@ -1,0 +1,26 @@
+{
+  "sourceLanguage": "zh-Hans",
+  "strings": {
+    "CopyCat SSD 只备份密码，不会自动填充。要备份：打开「密码」App，选「导出到另一个 App」，再选 CopyCat SSD。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CopyCat SSD only backs up passwords; it doesn't fill them in. To back up: open the Passwords app, choose Export Data to Another App, then CopyCat SSD."
+          }
+        }
+      }
+    },
+    "好": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

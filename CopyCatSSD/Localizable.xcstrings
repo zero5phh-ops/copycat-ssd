@@ -2043,23 +2043,6 @@
         }
       }
     },
-    "可以放：从 Mac「密码」App 导出的密码，和你选择加密的资料夹。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "It holds passwords exported from the Mac Passwords app, and any folders you choose to encrypt."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "可以放：从 Mac「密码」App 导出的密码，和你选择加密的资料夹。"
-          }
-        }
-      }
-    },
     "可以选「我的 iPhone」里的资料夹（例如 Downloads），也可以选整个 iCloud 云盘。只复制新的和改过的；手机上删掉的文件，SSD 上照样保留。iCloud 里还没下载的文件会先下载，最好连着 Wi-Fi。往左滑可以不再备份某个资料夹（SSD 上已有的不会删）。": {
       "extractionState": "manual",
       "localizations": {
@@ -5477,23 +5460,6 @@
         }
       }
     },
-    "还没有：按下面「导入密码 CSV」": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "None yet — tap Import Passwords CSV below"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "还没有：按下面「导入密码 CSV」"
-          }
-        }
-      }
-    },
     "还没选备份位置": {
       "extractionState": "manual",
       "localizations": {
@@ -6017,6 +5983,346 @@
           "stringUnit": {
             "state": "translated",
             "value": "🔒 「%@」要加密备份，但保险箱锁着，这次没备份（到「资料」→「保险箱」打开）"
+          }
+        }
+      }
+    },
+    "没有收到密码，请在「密码」App 再导出一次。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No passwords were received. Please export again from the Passwords app."
+          }
+        }
+      }
+    },
+    "没有收到密码：%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No passwords were received: %@"
+          }
+        }
+      }
+    },
+    "「密码」App 没有交出任何东西": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Passwords app didn't hand anything over"
+          }
+        }
+      }
+    },
+    "存进 SSD 后读回来不一样，请再试一次": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The copy on the SSD didn't read back the same. Please try again"
+          }
+        }
+      }
+    },
+    "%lld 个密码": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld password"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld passwords"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld 个通行密钥": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld passkey"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld passkeys"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld 个验证码": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld verification code"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld verification codes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld 个 Wi-Fi": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Wi-Fi network"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Wi-Fi networks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld 个其他项目": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld other item"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld other items"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "、": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ", "
+          }
+        }
+      }
+    },
+    "收到 %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Received %@"
+          }
+        }
+      }
+    },
+    "还没存进 SSD": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not saved to the SSD yet"
+          }
+        }
+      }
+    },
+    "备份密码": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back Up Passwords"
+          }
+        }
+      }
+    },
+    "不存了？": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don't save?"
+          }
+        }
+      }
+    },
+    "不存": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don't Save"
+          }
+        }
+      }
+    },
+    "继续": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        }
+      }
+    },
+    "再试一次": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try Again"
+          }
+        }
+      }
+    },
+    "要再备份，得在「密码」App 重新导出一次。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To back up again, you'll need to export again from the Passwords app."
+          }
+        }
+      }
+    },
+    "已加密存进 SSD 的保险箱。到「资料」→「保险箱」就能看。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encrypted and saved in the vault on your SSD. See them in Data → Vault."
+          }
+        }
+      }
+    },
+    "插上 SSD 就会继续。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plug in the SSD to continue."
+          }
+        }
+      }
+    },
+    "先到「备份」选择 SSD 上的资料夹，再从「密码」App 导出一次。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First choose a folder on the SSD in Backup, then export again from the Passwords app."
+          }
+        }
+      }
+    },
+    "SSD 上还没有这台手机的账号。先到「备份」新建一个，再从「密码」App 导出一次。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This iPhone has no account on the SSD yet. Create one in Backup, then export again from the Passwords app."
+          }
+        }
+      }
+    },
+    "可以放：从「密码」App 导出的密码，和你选择加密的资料夹。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It can hold passwords exported from the Passwords app and the folders you choose to encrypt."
+          }
+        }
+      }
+    },
+    "还没有：从「密码」App 导出到 CopyCat SSD": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None yet: export from the Passwords app to CopyCat SSD"
+          }
+        }
+      }
+    },
+    "通行密钥": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passkeys"
+          }
+        }
+      }
+    },
+    "备份密码：打开「密码」App，按右上角 ⋯，选「导出到另一个 App」，再选 CopyCat SSD。密码会直接加密存进 SSD。密码改过之后要再导出一次。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To back up passwords: open the Passwords app, tap ⋯ at the top right, choose Export Data to Another App, then CopyCat SSD. They go straight onto the SSD, encrypted. Export again after you change passwords."
+          }
+        }
+      }
+    },
+    "也可以导入 Mac「密码」App 或其他密码管理器导出的 CSV。CSV 没加密，导入后记得删掉。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can also import a CSV exported from Passwords on a Mac or another password manager. A CSV isn't encrypted, so delete it after importing."
+          }
+        }
+      }
+    },
+    "通行密钥已加密存着，但 CopyCat SSD 现在还不能把它们还原回「密码」App。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your passkeys are stored encrypted, but CopyCat SSD can't restore them to the Passwords app yet."
           }
         }
       }

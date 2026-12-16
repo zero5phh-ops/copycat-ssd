@@ -44,8 +44,10 @@ Free, no ads, no account, no tracking, nothing leaves your phone except to your 
 - **Vault (encrypted)**: Data → Vault, with its own password (separate from the account password, Face ID optional).
   Everything inside is AES-256-GCM encrypted, file names included (`Vault/blobs/*.ccv` + an encrypted index); without the
   password nobody can open it — there is no recovery. It holds:
-  - **Passwords** — iOS lets no app read the Passwords app, so export a CSV on a Mac (Passwords → File → Export All
-    Passwords…) and import it here; browse, search and copy entries, or export the CSV again to import back on a Mac.
+  - **Passwords** — on iOS 26 or later: Passwords app → ⋯ → Export Data to Another App → **CopyCat SSD**. Passwords,
+    verification codes and passkeys go straight into the vault, encrypted, with no CSV in between (passkeys can't be restored
+    to Passwords yet). iOS lets no app read them by itself, so export again after changes. A CSV from a Mac or another password
+    manager can be imported too. Browse, search and copy entries, or export a CSV to import back on a Mac.
   - **Encrypted folders** — tap 🔒 on a Files-app folder under Also Back Up and it is backed up into the vault instead of
     as plain files.
 - **Restore back**: from the Data tab, restore everything or a single item (new phone, or after a mistake).

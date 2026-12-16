@@ -33,7 +33,7 @@ private struct VaultSetup: View {
         Form {
             Section {
                 Label("保险箱里的东西都会加密（AES-256）。SSD 被别人拿走，没有这个密码也打不开。", systemImage: "lock.shield")
-                Label("可以放：从 Mac「密码」App 导出的密码，和你选择加密的资料夹。", systemImage: "key")
+                Label("可以放：从「密码」App 导出的密码，和你选择加密的资料夹。", systemImage: "key")
             }
             Section {
                 SecureField("保险箱密码（至少 6 个字）", text: $pw).textContentType(.newPassword)
@@ -122,6 +122,7 @@ private struct VaultHome: View {
     @State private var importing = false
     @State private var message: String?
     @State private var faceOn = false
+    @State private var extras: (wifi: [Login], passkeys: [String]) = ([], [])
 
     private var list: [Vault.Entry] { vault.list(account) }
     private var passwordVersions: [Vault.Entry] { PasswordsBrowser.versions(list) }
@@ -133,14 +134,27 @@ private struct VaultHome: View {
                 NavigationLink {
                     PasswordsBrowser(account: account)
                 } label: {
-                    row("key.fill", "密码", passwordVersions.first.map { String(localized: "最近导入：\(appDate($0.added, time: true))") }
-                        ?? String(localized: "还没有：按下面「导入密码 CSV」"))
+                    row("key.fill", String(localized: "密码"), passwordVersions.first.map { String(localized: "最近导入：\(appDate($0.added, time: true))") }
+                        ?? String(localized: "还没有：从「密码」App 导出到 CopyCat SSD"))
+                }
+                if !extras.wifi.isEmpty {
+                    NavigationLink { ExtrasList(title: "Wi-Fi", logins: extras.wifi) } label: { row("wifi", "Wi-Fi", "\(extras.wifi.count)") }
+                }
+                if !extras.passkeys.isEmpty {
+                    NavigationLink { PasskeyList(names: extras.passkeys) } label: {
+                        row("person.badge.key.fill", String(localized: "通行密钥"), "\(extras.passkeys.count)")
+                    }
                 }
                 Button { importing = true } label: { Label("导入密码 CSV", systemImage: "square.and.arrow.down") }
             } header: { Text("密码") } footer: {
                 VStack(alignment: .leading, spacing: 6) {
                     if let message { Text(message).foregroundStyle(Theme.ink) }
-                    Text("iPhone 不让别的 App 读「密码」App。请在 Mac 的「密码」App：文件 → 导出所有密码…，把 CSV 放到 iCloud 云盘或用隔空投送传到手机，再在这里导入。导入后它会加密存进 SSD；原来的 CSV 没加密，记得删掉。")
+                    if #available(iOS 26.0, *) {
+                        Text("备份密码：打开「密码」App，按右上角 ⋯，选「导出到另一个 App」，再选 CopyCat SSD。密码会直接加密存进 SSD。密码改过之后要再导出一次。")
+                        Text("也可以导入 Mac「密码」App 或其他密码管理器导出的 CSV。CSV 没加密，导入后记得删掉。")
+                    } else {
+                        Text("iPhone 不让别的 App 读「密码」App。请在 Mac 的「密码」App：文件 → 导出所有密码…，把 CSV 放到 iCloud 云盘或用隔空投送传到手机，再在这里导入。导入后它会加密存进 SSD；原来的 CSV 没加密，记得删掉。")
+                    }
                 }
             }
             Section {
@@ -171,7 +185,12 @@ private struct VaultHome: View {
                 Text("离开 App 会自动锁上。面容 ID 只在这台手机有效；换手机要输入保险箱密码。")
             }
         }
-        .onAppear { faceOn = vault.faceEnabled(account) }
+        .onAppear {
+            faceOn = vault.faceEnabled(account)
+            if let e = vault.entry(account, path: PasswordTransfer.fullPath), let data = try? vault.read(account, e) {
+                extras = PasswordTransfer.extras(data)
+            }
+        }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.commaSeparatedText, .plainText, .data]) { result in
             if case .success(let url) = result { importCSV(url) }
             if case .failure(let e) = result { message = e.localizedDescription }
@@ -303,6 +322,11 @@ struct Login: Identifiable, Hashable {
 /// Reads the CSV that Mac Passwords (Title,URL,Username,Password,Notes,OTPAuth),
 /// Chrome (name,url,username,password,note) and most password managers export.
 enum PasswordCSV {
+    static func write(_ rows: [[String]]) -> Data {
+        Data(rows.map { $0.map { "\"" + $0.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }.joined(separator: ",") }
+            .joined(separator: "\n").appending("\n").utf8)
+    }
+
     static func rows(_ text: String) -> [[String]] {
         var rows: [[String]] = []
         var row: [String] = []
@@ -364,7 +388,7 @@ struct PasswordsBrowser: View {
 
     /// Newest first: the current import, then earlier ones.
     static func versions(_ list: [Vault.Entry]) -> [Vault.Entry] {
-        list.filter { $0.path == path || $0.path.hasPrefix(Vault.earlier + "/Passwords/") }
+        list.filter { $0.path == path || ($0.path.hasPrefix(Vault.earlier + "/Passwords/") && $0.path.hasSuffix(".csv")) }
             .sorted { $0.added > $1.added }
     }
 
@@ -471,5 +495,38 @@ private struct LoginDetail: View {
                 copied = String(localized: "已复制「\(label)」，1 分钟后自动清除")
             } label: { Image(systemName: "doc.on.doc") }.buttonStyle(.borderless)
         }
+    }
+}
+
+/// Wi-Fi networks from a direct hand-over.
+private struct ExtrasList: View {
+    let title: LocalizedStringKey
+    let logins: [Login]
+    @State private var query = ""
+
+    private var shown: [Login] {
+        let q = query.trimmingCharacters(in: .whitespaces)
+        return q.isEmpty ? logins : logins.filter { $0.title.localizedCaseInsensitiveContains(q) }
+    }
+
+    var body: some View {
+        List(shown) { l in NavigationLink { LoginDetail(login: l) } label: { Text(l.name).foregroundStyle(Theme.ink) } }
+            .searchable(text: $query)
+            .navigationTitle(Text(title))
+            .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+private struct PasskeyList: View {
+    let names: [String]
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(Array(names.enumerated()), id: \.offset) { Text($0.element).foregroundStyle(Theme.ink) }
+            } footer: { Text("通行密钥已加密存着，但 CopyCat SSD 现在还不能把它们还原回「密码」App。") }
+        }
+        .navigationTitle(Text("通行密钥"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
