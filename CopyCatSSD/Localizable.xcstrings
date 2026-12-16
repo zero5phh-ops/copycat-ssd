@@ -2400,23 +2400,6 @@
         }
       }
     },
-    "存好后可以在这里搜索所有聊天、看照片、听语音。同一个聊天再导出一次会更新它，旧的也会留着。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Once saved, you can search all chats here, see photos and play voice messages. Exporting the same chat again updates it; the older copy is kept too."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "存好后可以在这里搜索所有聊天、看照片、听语音。同一个聊天再导出一次会更新它，旧的也会留着。"
-          }
-        }
-      }
-    },
     "完成": {
       "extractionState": "manual",
       "localizations": {
@@ -5800,23 +5783,6 @@
         }
       }
     },
-    "限制：一次只能导出一个聊天，要在 WhatsApp 里自己点。WhatsApp 带媒体最多导出约 1 万条讯息（不含媒体约 4 万条）。每次导出是当时的快照，之后的新讯息要再导出一次。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Limits: one chat per export, started by hand in WhatsApp. WhatsApp exports at most about 10,000 messages with media (about 40,000 without). Each export is a snapshot; export again to add newer messages."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "限制：一次只能导出一个聊天，要在 WhatsApp 里自己点。WhatsApp 带媒体最多导出约 1 万条讯息（不含媒体约 4 万条）。每次导出是当时的快照，之后的新讯息要再导出一次。"
-          }
-        }
-      }
-    },
     "面容 ID 改过了，请输入保险箱密码": {
       "extractionState": "manual",
       "localizations": {
@@ -6573,6 +6539,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Moved to Recently Deleted"
+          }
+        }
+      }
+    },
+    "存好后可以在这里搜索所有聊天、看照片、听语音。同一个聊天再导出一次，新讯息会接上去；以前导出过的也会合在一起，重复的只显示一次。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Then search all chats, view photos and play voice messages here. Export the same chat again to add its newer messages; everything exported before is joined with it and each message shows once."
+          }
+        }
+      }
+    },
+    "限制：一次只能导出一个聊天，要在 WhatsApp 里自己点。WhatsApp 带媒体最多导出约 1 万条讯息（不含媒体约 4 万条）。聊天很长的话，新增的讯息到这个数量之前再导出一次，新旧才接得起来。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limits: one chat at a time, started by you in WhatsApp. WhatsApp exports up to about 10,000 messages with media (about 40,000 without). For a long chat, export again before that many new messages have come in, so the exports join up."
+          }
+        }
+      }
+    },
+    "%lld 条讯息 · 合并 %lld 份导出": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld messages · %2$lld exports joined"
           }
         }
       }

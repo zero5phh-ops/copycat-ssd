@@ -27,7 +27,11 @@ enum WhatsAppParser {
         var rest: String
     }
 
-    static func parse(_ text: String) -> [WAMessage] {
+    static func parse(_ text: String) -> [WAMessage] { parseDated(text).messages }
+
+    /// Also says whether the dates are month first; nil when the text itself doesn't tell
+    /// (no day above 12), and then `assumeMonthFirst` decides.
+    static func parseDated(_ text: String, assumeMonthFirst: Bool = false) -> (messages: [WAMessage], monthFirst: Bool?) {
         var raws: [Raw] = []
         var extra: [[Substring]] = []     // continuation lines per message
         let ns = text as NSString
@@ -51,11 +55,15 @@ enum WhatsAppParser {
 
         // Day/month order: a value above 12 tells; otherwise day first (most of the world).
         let yearFirst = raws.contains { $0.a > 31 }
-        var monthFirst = false
+        var monthFirst = assumeMonthFirst
+        var known: Bool? = yearFirst ? false : nil
         if !yearFirst {
             let dayFirstSeen = raws.contains { $0.a > 12 }
             let monthFirstSeen = raws.contains { $0.b > 12 }
-            monthFirst = monthFirstSeen && !dayFirstSeen
+            if dayFirstSeen || monthFirstSeen {
+                monthFirst = monthFirstSeen && !dayFirstSeen
+                known = monthFirst
+            }
         }
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = .current
@@ -97,14 +105,15 @@ enum WhatsAppParser {
             }
             out.append(WAMessage(id: i, date: cal.date(from: comps), sender: sender, text: body, attachment: attachment))
         }
-        return out
+        return (out, known)
     }
 }
 
 /// Saving an export into `<account>/WhatsApp/<chat name>/`, used by the share
 /// extension and by the app (moving it from the inbox). Re-exporting a chat updates
 /// its folder: new media is added, `_chat.txt` is replaced by the newer export, and
-/// the older `_chat.txt` is kept in "Earlier exports/". Nothing is ever deleted.
+/// the older `_chat.txt` is kept in "Earlier exports/" (the app shows them joined, see
+/// WhatsAppMerge). Nothing is ever deleted.
 enum WhatsAppArchive {
     static let kind = "WhatsApp"
     static let chatFile = "_chat.txt"

@@ -8,6 +8,8 @@ struct WAChat: Identifiable, Hashable, Sendable {
     let messages: [WAMessage]
     let exported: Date?
     let mediaCount: Int
+    /// How many exports hold something of this chat; above 1 the messages are joined from them.
+    let exports: Int
     var lastDate: Date? { messages.last(where: { $0.date != nil })?.date }
 
     static func == (a: WAChat, b: WAChat) -> Bool { a.folder == b.folder && a.exported == b.exported && a.messages.count == b.messages.count }
@@ -48,13 +50,16 @@ final class WhatsAppStore: ObservableObject {
         var out: [WAChat] = []
         for folder in folders {
             let chatFile = folder.appendingPathComponent(WhatsAppArchive.chatFile)
-            guard let data = try? Data(contentsOf: chatFile) else { continue }
-            let text = String(decoding: data, as: UTF8.self)
-            let messages = WhatsAppParser.parse(text)
+            guard let chat = WhatsAppMerge.load(folder) else { continue }
+            let messages = chat.messages
             let files = (try? fm.contentsOfDirectory(atPath: folder.path)) ?? []
-            let media = files.filter { !$0.hasPrefix(".") && $0 != WhatsAppArchive.chatFile && $0 != WhatsAppArchive.earlierFolder && !$0.hasSuffix(".part") }.count
+            var media = files.filter { !$0.hasPrefix(".") && $0 != WhatsAppArchive.chatFile && $0 != WhatsAppArchive.earlierFolder && !$0.hasSuffix(".part") }.count
+            if chat.exports > 1 {
+                // One photo can be there twice under different numbers; count the messages that have one.
+                media = Set(messages.compactMap(\.attachment)).intersection(files).count
+            }
             let exported = try? chatFile.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
-            out.append(WAChat(name: folder.lastPathComponent, folder: folder, messages: messages, exported: exported, mediaCount: media))
+            out.append(WAChat(name: folder.lastPathComponent, folder: folder, messages: messages, exported: exported, mediaCount: media, exports: chat.exports))
         }
         return out.sorted { ($0.lastDate ?? .distantPast) > ($1.lastDate ?? .distantPast) }
     }

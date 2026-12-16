@@ -30,9 +30,10 @@ Free, no ads, no account, no tracking, nothing leaves your phone except to your 
 - **WhatsApp chats**: in WhatsApp open a chat → tap its name → **Export Chat** → share to **CopyCat SSD**. The export is
   unzipped into `Accounts/<name>/WhatsApp/<chat>/` (`_chat.txt` + photos, voice messages, videos, documents). The **WhatsApp**
   tab searches every saved chat by word or name and opens the chat at that message; photos, videos and voice messages open in the app.
-  Exporting the same chat again updates its folder (new media added, the older `_chat.txt` kept in `Earlier exports/`).
+  Exporting the same chat again adds to it: new media is added, the older `_chat.txt` is kept in `Earlier exports/`, and the app
+  shows all exports joined into one conversation with each message once (messages since cleared in WhatsApp stay visible).
   Limits (WhatsApp's): one chat per export, done by hand in WhatsApp; WhatsApp caps an export at about 10,000 messages with media
-  (about 40,000 without); each export is a snapshot, so export again later for newer messages.
+  (about 40,000 without); so export a long chat again before it grows past that, and the exports join up.
 - **iPad and iPhone Duo (unfolded)**: works in portrait and landscape and in resizable windows. On a wide screen,
   Backup shows two columns, the album adds columns instead of enlarging tiles, and Data and WhatsApp use a two-pane
   layout (list on the left, contents on the right, like Notes). A narrow window or the folded Duo gets the phone layout.

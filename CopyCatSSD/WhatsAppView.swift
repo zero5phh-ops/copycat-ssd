@@ -398,8 +398,16 @@ struct ChatView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .toolbar {
+            if chat.exports > 1 {
+                ToolbarItem(placement: .principal) {
+                    VStack(spacing: 1) {
+                        Text(chat.name).font(.headline).lineLimit(1)
+                        Text("\(chat.messages.count) 条讯息 · 合并 \(chat.exports) 份导出").font(.caption2).foregroundStyle(Theme.sub).lineLimit(1)
+                    }
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) {
-                Button { shareURL = ShareBundle(urls: [chat.fileURL(WhatsAppArchive.chatFile)]) } label: { Image(systemName: "square.and.arrow.up") }
+                Button { share() } label: { Image(systemName: "square.and.arrow.up") }
                     .accessibilityLabel(Text("分享"))
             }
         }
@@ -407,6 +415,12 @@ struct ChatView: View {
         .fullScreenCover(item: $media) { MediaViewer(url: $0.url).preferredColorScheme(.dark) }
         .onDisappear { VoicePlayer.shared.stop() }
         .sheet(item: $shareURL) { bundle in ShareSheet(urls: bundle.urls).presentationDetents([.medium, .large]) }
+    }
+
+    private func share() {
+        var url = chat.fileURL(WhatsAppArchive.chatFile)
+        if chat.exports > 1, let whole = try? ShareFiles.temp(Data(WhatsAppMerge.text(chat.messages).utf8), name: "WhatsApp Chat - \(chat.name.prefix(50)).txt") { url = whole }
+        shareURL = ShareBundle(urls: [url])
     }
 
     private func dayLabel(_ m: WAMessage) -> String? {
@@ -690,10 +704,10 @@ private struct HowToCard: View {
             step(1, "在 WhatsApp 打开要存的聊天，点最上面的名字。")
             step(2, "往下拉，点「导出聊天」，选「附加媒体」（要照片和语音）或「不含媒体」。")
             step(3, "在分享选单里选「CopyCat SSD」。")
-            Text("存好后可以在这里搜索所有聊天、看照片、听语音。同一个聊天再导出一次会更新它，旧的也会留着。")
+            Text("存好后可以在这里搜索所有聊天、看照片、听语音。同一个聊天再导出一次，新讯息会接上去；以前导出过的也会合在一起，重复的只显示一次。")
                 .font(.footnote).foregroundStyle(Theme.sub)
             Divider()
-            Text("限制：一次只能导出一个聊天，要在 WhatsApp 里自己点。WhatsApp 带媒体最多导出约 1 万条讯息（不含媒体约 4 万条）。每次导出是当时的快照，之后的新讯息要再导出一次。")
+            Text("限制：一次只能导出一个聊天，要在 WhatsApp 里自己点。WhatsApp 带媒体最多导出约 1 万条讯息（不含媒体约 4 万条）。聊天很长的话，新增的讯息到这个数量之前再导出一次，新旧才接得起来。")
                 .font(.caption).foregroundStyle(Theme.sub)
         }
     }
