@@ -3,11 +3,11 @@ import Foundation
 /// Joins several exports of one chat into the whole conversation. WhatsApp caps an export
 /// (about 10,000 messages with media), so a later export of a long chat starts later than an
 /// earlier one; a message cleared in WhatsApp is also missing from later exports. The files
-/// on the SSD are only read: the latest `_chat.txt` and the older ones in "Earlier exports/".
+/// LINE exports are joined the same way. The files on the SSD are only read: the latest `_chat.txt` and the older ones in "Earlier exports/".
 enum WhatsAppMerge {
 
     /// The chat in `folder`, and how many exports it was put together from.
-    static func load(_ folder: URL) -> (messages: [WAMessage], exports: Int)? {
+    static func load(_ folder: URL, app: ChatApp = .whatsApp) -> (messages: [WAMessage], exports: Int)? {
         guard let latest = try? Data(contentsOf: folder.appendingPathComponent(WhatsAppArchive.chatFile)) else { return nil }
         let earlier = folder.appendingPathComponent(WhatsAppArchive.earlierFolder, isDirectory: true)
         let names = ((try? FileManager.default.contentsOfDirectory(atPath: earlier.path)) ?? [])
@@ -16,11 +16,18 @@ enum WhatsAppMerge {
         for name in names {
             guard let data = try? Data(contentsOf: earlier.appendingPathComponent(name)) else { continue }
             // Usually the newer export simply continues the older one: nothing to add.
-            if !continues(latest, data) && !files.contains(data) { files.append(data) }
+            if !continues(content(latest, app), content(data, app)) && !files.contains(data) { files.append(data) }
         }
         files.append(latest)
         let texts = files.map { String(decoding: $0, as: UTF8.self) }
-        return (join(texts), texts.count)
+        return (join(texts, app: app), texts.count)
+    }
+
+    /// LINE writes the moment of saving into the second line, so no two exports start the same.
+    private static func content(_ data: Data, _ app: ChatApp) -> Data {
+        guard app == .line else { return data }
+        let lines = data.split(separator: 10, maxSplits: 2, omittingEmptySubsequences: false)
+        return lines.count == 3 ? Data(lines[2]) : data
     }
 
     private static func continues(_ newer: Data, _ older: Data) -> Bool {
@@ -29,12 +36,12 @@ enum WhatsAppMerge {
         return newer.starts(with: older[older.startIndex..<end])
     }
 
-    static func join(_ texts: [String]) -> [WAMessage] {
-        var parsed = texts.map { WhatsAppParser.parseDated($0) }
+    static func join(_ texts: [String], app: ChatApp = .whatsApp) -> [WAMessage] {
+        var parsed = texts.map { app.parseDated($0) }
         // "03/04" alone doesn't tell day from month; another export of the same chat may.
         if parsed.contains(where: { $0.monthFirst == true }) {
             for i in parsed.indices where parsed[i].monthFirst == nil {
-                parsed[i] = WhatsAppParser.parseDated(texts[i], assumeMonthFirst: true)
+                parsed[i] = app.parseDated(texts[i], assumeMonthFirst: true)
             }
         }
         // By the last message, not the file date: an old export can be added after a newer one.
@@ -207,5 +214,15 @@ enum WhatsAppMerge {
             if !m.text.isEmpty { body += (body.isEmpty ? "" : "\n") + m.text }
             return "[\(m.date.map(f.string(from:)) ?? "01/01/1970, 00:00:00")] " + (m.sender.map { $0 + ": " } ?? "") + body
         }.joined(separator: "\n") + "\n"
+    }
+}
+
+extension ChatApp {
+    /// A whole chat as one text file, in that app's own layout.
+    func text(_ messages: [WAMessage], chat: String) -> String {
+        switch self {
+        case .whatsApp: WhatsAppMerge.text(messages)
+        case .line: LineParser.text(messages, chat: chat)
+        }
     }
 }

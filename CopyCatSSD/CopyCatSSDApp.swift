@@ -43,7 +43,7 @@ struct RootView: View {
                 .tabItem { Label("资料", systemImage: "tray.full") }
                 .tag(3)
             WhatsAppView()
-                .tabItem { Label("WhatsApp", systemImage: "bubble.left.and.bubble.right") }
+                .tabItem { Label("聊天", systemImage: "bubble.left.and.bubble.right") }
                 .tag(2)
         }
         .tint(Theme.orange)
@@ -84,7 +84,7 @@ struct RootView: View {
     }
 
     #if DEBUG
-    /// `-shareWhatsApp <file.zip>` (simulator tests): the share extension's path when the
+    /// `-shareWhatsApp <file>` (WhatsApp .zip/.txt or LINE .txt) (simulator tests): the share extension's path when the
     /// SSD can't be reached from it — unzip into the inbox — so the flush below moves it.
     private static func debugShareWhatsApp() {
         let a = ProcessInfo.processInfo.arguments
@@ -92,9 +92,9 @@ struct RootView: View {
               let inbox = SharedInbox.inbox else { return }
         let file = URL(fileURLWithPath: a[i + 1])
         let tmp = FileManager.default.temporaryDirectory
-        guard let staged = try? WhatsAppArchive.stage(files: [file], in: tmp) else { print("shareWhatsApp: not a chat"); return }
+        guard let staged = (try? LineArchive.stage(files: [file], texts: [], in: tmp)) ?? (try? WhatsAppArchive.stage(files: [file], in: tmp)) else { print("shareWhatsApp: not a chat"); return }
         let owner = SharedInbox.defaults?.string(forKey: "myFolder") ?? "_"
-        let dest = inbox.appendingPathComponent(owner).appendingPathComponent(WhatsAppArchive.kind).appendingPathComponent(staged.name)
+        let dest = inbox.appendingPathComponent(owner).appendingPathComponent(staged.app.rawValue).appendingPathComponent(staged.name)
         let merged = try? WhatsAppArchive.merge(staged.folder, into: dest)
         try? FileManager.default.removeItem(at: staged.folder)
         print("shareWhatsApp: \(staged.name) \(staged.messages) messages, \(staged.media) media, added \(merged?.added ?? -1)")

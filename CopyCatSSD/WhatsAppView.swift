@@ -4,7 +4,7 @@ import QuickLook
 import QuickLookThumbnailing
 import SwiftUI
 
-/// WhatsApp chats saved on the SSD (shared in with WhatsApp's "Export Chat"):
+/// WhatsApp and LINE chats saved on the SSD (shared in with the apps' own chat export):
 /// a list of chats, search across all of them, and a chat view that jumps to a message.
 struct WhatsAppView: View {
     @EnvironmentObject private var drive: DriveFolder
@@ -17,7 +17,7 @@ struct WhatsAppView: View {
     @State private var hits: [WAHit] = []
     @State private var searching = false
     @State private var showSetup = false
-    @State private var showHowTo = false
+    @State private var showHowTo = ProcessInfo.processInfo.arguments.contains("-chatHowTo")
     @State private var path: [WARoute] = []
     @FocusState private var searchFocused: Bool
 
@@ -96,11 +96,11 @@ struct WhatsAppView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text("WhatsApp").font(.system(size: 32, weight: .bold))
+                Text("聊天").font(.system(size: 32, weight: .bold))
                 Spacer()
                 Button { showHowTo = true } label: { Image(systemName: "questionmark.circle").font(.system(size: 21)) }
                     .foregroundStyle(Theme.orange)
-                    .accessibilityLabel(Text("怎么存 WhatsApp 聊天"))
+                    .accessibilityLabel(Text("怎么存聊天"))
             }
             HStack {
                 if !accounts.accounts.isEmpty && drive.availableURL != nil { AccountMenu(showSetup: $showSetup) }
@@ -155,10 +155,13 @@ struct WhatsAppView: View {
         }
     }
 
+    /// Chats of more than one app: then each row says which.
+    private var mixed: Bool { Set(store.chats.map(\.app)).count > 1 }
+
     private var chatList: some View {
         VStack(spacing: 0) {
             ForEach(store.chats) { chat in
-                chatLink(WARoute(chat: chat, focus: nil, highlight: nil)) { ChatRow(chat: chat, chevron: hSize != .regular) }
+                chatLink(WARoute(chat: chat, focus: nil, highlight: nil)) { ChatRow(chat: chat, chevron: hSize != .regular, showApp: mixed) }
                 if chat.id != store.chats.last?.id { Divider().padding(.leading, 70) }
             }
         }
@@ -181,7 +184,7 @@ struct WhatsAppView: View {
                 sectionTitle(String(localized: "聊天"))
                 VStack(spacing: 0) {
                     ForEach(nameHits) { chat in
-                        chatLink(WARoute(chat: chat, focus: nil, highlight: nil)) { ChatRow(chat: chat, chevron: hSize != .regular) }
+                        chatLink(WARoute(chat: chat, focus: nil, highlight: nil)) { ChatRow(chat: chat, chevron: hSize != .regular, showApp: mixed) }
                         if chat.id != nameHits.last?.id { Divider().padding(.leading, 70) }
                     }
                 }
@@ -269,6 +272,7 @@ func senderColor(_ name: String) -> Color {
 private struct ChatRow: View {
     let chat: WAChat
     var chevron = true
+    var showApp = false
     var body: some View {
         HStack(spacing: 12) {
             Text(String(chat.name.prefix(1)).uppercased())
@@ -277,7 +281,13 @@ private struct ChatRow: View {
                 .frame(width: 44, height: 44)
                 .background(Circle().fill(senderColor(chat.name)))
             VStack(alignment: .leading, spacing: 3) {
-                Text(chat.name).font(.system(size: 16, weight: .semibold)).foregroundStyle(Theme.ink).lineLimit(1)
+                HStack(spacing: 6) {
+                    Text(chat.name).font(.system(size: 16, weight: .semibold)).foregroundStyle(Theme.ink).lineLimit(1)
+                    if showApp {
+                        Text(verbatim: chat.app.rawValue).font(.system(size: 10, weight: .bold)).foregroundStyle(Theme.sub)
+                            .padding(.horizontal, 6).padding(.vertical, 2).background(Capsule().fill(Theme.bg)).fixedSize()
+                    }
+                }
                 Text(detail).font(.footnote).foregroundStyle(Theme.sub).lineLimit(1)
             }
             Spacer()
@@ -419,7 +429,7 @@ struct ChatView: View {
 
     private func share() {
         var url = chat.fileURL(WhatsAppArchive.chatFile)
-        if chat.exports > 1, let whole = try? ShareFiles.temp(Data(WhatsAppMerge.text(chat.messages).utf8), name: "WhatsApp Chat - \(chat.name.prefix(50)).txt") { url = whole }
+        if chat.exports > 1, let whole = try? ShareFiles.temp(Data(chat.app.text(chat.messages, chat: chat.name).utf8), name: "\(chat.app.rawValue) Chat - \(chat.name.prefix(50)).txt") { url = whole }
         shareURL = ShareBundle(urls: [url])
     }
 
@@ -695,12 +705,31 @@ final class VoicePlayer: ObservableObject {
 // MARK: - How to
 
 private struct HowToCard: View {
+    private enum Source: String, CaseIterable { case whatsApp, line, weChat }
+    @State private var source: Source = {
+        let a = ProcessInfo.processInfo.arguments   // `-chatHowTo line` (simulator tests)
+        return a.firstIndex(of: "-chatHowTo").flatMap { a.indices.contains($0 + 1) ? Source(rawValue: a[$0 + 1]) : nil } ?? .whatsApp
+    }()
+
     var body: some View {
-        CardBox {
-            HStack(spacing: 10) {
-                Image(systemName: "bubble.left.and.bubble.right.fill").font(.system(size: 22)).foregroundStyle(Theme.green)
-                Text("把 WhatsApp 聊天存到 SSD").font(.system(size: 17, weight: .bold))
+        VStack(spacing: 14) {
+            Picker("聊天 app", selection: $source) {
+                Text(verbatim: "WhatsApp").tag(Source.whatsApp)
+                Text(verbatim: "LINE").tag(Source.line)
+                Text("微信").tag(Source.weChat)
             }
+            .pickerStyle(.segmented)
+            switch source {
+            case .whatsApp: whatsApp
+            case .line: line
+            case .weChat: weChat
+            }
+        }
+    }
+
+    private var whatsApp: some View {
+        CardBox {
+            title("把 WhatsApp 聊天存到 SSD")
             step(1, "在 WhatsApp 打开要存的聊天，点最上面的名字。")
             step(2, "往下拉，点「导出聊天」，选「附加媒体」（要照片和语音）或「不含媒体」。")
             step(3, "在分享选单里选「CopyCat SSD」。")
@@ -709,6 +738,41 @@ private struct HowToCard: View {
             Divider()
             Text("限制：一次只能导出一个聊天，要在 WhatsApp 里自己点。WhatsApp 带媒体最多导出约 1 万条讯息（不含媒体约 4 万条）。聊天很长的话，新增的讯息到这个数量之前再导出一次，新旧才接得起来。")
                 .font(.caption).foregroundStyle(Theme.sub)
+        }
+    }
+
+    private var line: some View {
+        CardBox {
+            title("把 LINE 聊天存到 SSD")
+            step(1, "在 LINE 打开要存的聊天，点右上角的选单，再点「设置」。")
+            step(2, "点「导出聊天记录」。")
+            step(3, "在分享选单里选「CopyCat SSD」。")
+            Text("存好后可以在这里看和搜索。同一个聊天再导出一次，新讯息会接上去，重复的只显示一次。")
+                .font(.footnote).foregroundStyle(Theme.sub)
+            Divider()
+            Text("限制：LINE 只导出文字，一次一个聊天。照片、贴图和语音只会显示「[照片]」这类字；要留照片，先在 LINE 里存到手机相簿，再用 CopyCat 备份相簿。这份文字也不能放回 LINE 里恢复。")
+                .font(.caption).foregroundStyle(Theme.sub)
+        }
+    }
+
+    private var weChat: some View {
+        CardBox {
+            title("用微信自己的备份存到 SSD")
+            Text("微信不让别的 app 读取聊天，所以 CopyCat 存不了，也打不开。但微信可以自己备份到同一个 SSD：")
+                .font(.subheadline)
+            step(1, "把 SSD 插上 iPhone，打开微信：我 → 设置 → 通用 → 聊天记录迁移与备份 → 备份与恢复。")
+            step(2, "点「新增一个备份」，位置选这个 SSD。")
+            step(3, "选要备份的聊天，开始备份。备份时微信要开着。")
+            Divider()
+            Text("注意：不要删 SSD 上的「Documents/ChatBackup」，也不要删微信里的那条备份记录，少了一样就恢复不了。备份有加密，只能在微信里恢复。找不到这个选项，先更新微信；微信是分批开放的。")
+                .font(.caption).foregroundStyle(Theme.sub)
+        }
+    }
+
+    private func title(_ t: LocalizedStringKey) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: "bubble.left.and.bubble.right.fill").font(.system(size: 22)).foregroundStyle(Theme.green)
+            Text(t).font(.system(size: 17, weight: .bold))
         }
     }
 

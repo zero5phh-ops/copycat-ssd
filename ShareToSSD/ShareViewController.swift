@@ -6,7 +6,8 @@ import UniformTypeIdentifiers
 /// phone's account on the SSD, `Accounts/<name>/Notes/`. If the SSD can't be
 /// reached from here, it is kept in the app group's Inbox and the app moves it
 /// onto the SSD the next time it runs with the drive plugged in.
-/// A WhatsApp "Export Chat" goes to `Accounts/<name>/WhatsApp/<chat>/` instead, unzipped.
+/// A WhatsApp "Export Chat" goes to `Accounts/<name>/WhatsApp/<chat>/` instead, unzipped,
+/// and LINE's "Export chat history" to `Accounts/<name>/LINE/<chat>/`.
 final class ShareViewController: UIViewController {
     private let model = ShareModel()
 
@@ -50,9 +51,11 @@ final class ShareModel: ObservableObject {
            chat.entries.contains(where: { WhatsAppArchive.isChatText($0.fileName) }) {
             return try WhatsAppWriter.writeZip(zip)
         }
+        let tmp = FileManager.default.temporaryDirectory
+        if let line = try LineArchive.stage(files: note.files, texts: note.texts, in: tmp) { return try WhatsAppWriter.write(line) }
         let staged: WhatsAppArchive.Staged?
         do {
-            staged = try autoreleasepool { try WhatsAppArchive.stage(files: note.files, in: FileManager.default.temporaryDirectory) }
+            staged = try autoreleasepool { try WhatsAppArchive.stage(files: note.files, in: tmp) }
         } catch {
             throw ShareError("这个 WhatsApp 导出档打不开：\(error.localizedDescription)")
         }
@@ -281,7 +284,7 @@ enum NoteWriter {
     }
 }
 
-/// A WhatsApp export → `Accounts/<name>/WhatsApp/<chat>/` on the SSD, or the inbox when
+/// A chat export → `Accounts/<name>/WhatsApp/<chat>/` (or `LINE/`) on the SSD, or the inbox when
 /// the SSD can't be reached. Exporting the same chat again updates that folder.
 enum WhatsAppWriter {
     static func write(_ chat: WhatsAppArchive.Staged) throws -> NoteWriter.Result {
@@ -289,14 +292,14 @@ enum WhatsAppWriter {
         let account = defaults?.string(forKey: "myFolder")
         let accountName = defaults?.string(forKey: "myName")
         defer { try? FileManager.default.removeItem(at: chat.folder) }   // the extension's temp copy
-        let counts = String(localized: "\(chat.messages) 条讯息 · \(chat.media) 个附件")
+        let counts = chat.app == .line ? String(localized: "\(chat.messages) 条讯息") : String(localized: "\(chat.messages) 条讯息 · \(chat.media) 个附件")
 
         if let ssd = NoteWriter.openSSD() {
             defer { ssd.stop() }
-            let dest = ssd.account.appendingPathComponent(WhatsAppArchive.kind, isDirectory: true)
+            let dest = ssd.account.appendingPathComponent(chat.app.rawValue, isDirectory: true)
                 .appendingPathComponent(chat.name, isDirectory: true)
             if (try? WhatsAppArchive.merge(chat.folder, into: dest)) != nil {
-                let path = (account.map { "Accounts/\($0)/" } ?? "") + "WhatsApp/\(chat.name)/"
+                let path = (account.map { "Accounts/\($0)/" } ?? "") + "\(chat.app.rawValue)/\(chat.name)/"
                 return NoteWriter.Result(onSSD: true, detail: path + "\n" + counts)
             }
         }
@@ -306,11 +309,11 @@ enum WhatsAppWriter {
         }
         let dest = container.appendingPathComponent("Inbox", isDirectory: true)
             .appendingPathComponent(account ?? "_", isDirectory: true)
-            .appendingPathComponent(WhatsAppArchive.kind, isDirectory: true)
+            .appendingPathComponent(chat.app.rawValue, isDirectory: true)
             .appendingPathComponent(chat.name, isDirectory: true)
         try WhatsAppArchive.merge(chat.folder, into: dest)
         let who = accountName.map { String(localized: "「\($0)」的") } ?? ""
-        return NoteWriter.Result(onSSD: false, detail: String(localized: "SSD 现在连不上。下次插上 SSD 并打开 CopyCat SSD，会自动搬进\(who) WhatsApp 资料夹。") + "\n" + counts)
+        return NoteWriter.Result(onSSD: false, detail: String(localized: "SSD 现在连不上。下次插上 SSD 并打开 CopyCat SSD，会自动搬进\(who) \(chat.app.rawValue) 资料夹。") + "\n" + counts)
     }
 
     /// A big export: the .zip itself goes into `<account>/WhatsApp/` (or the inbox), streamed,
@@ -341,7 +344,7 @@ enum WhatsAppWriter {
         if let ssd = NoteWriter.openSSD() {
             defer { ssd.stop() }
             if (try? copy(into: ssd.account.appendingPathComponent(WhatsAppArchive.kind, isDirectory: true))) != nil {
-                return NoteWriter.Result(onSSD: true, detail: String(localized: "「\(name)」\(mb) MB。打开 CopyCat SSD 的 WhatsApp 页，会自动解压。"))
+                return NoteWriter.Result(onSSD: true, detail: String(localized: "「\(name)」\(mb) MB。打开 CopyCat SSD 的「聊天」页，会自动解压。"))
             }
         }
 

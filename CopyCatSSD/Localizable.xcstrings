@@ -3063,23 +3063,6 @@
         }
       }
     },
-    "怎么存 WhatsApp 聊天": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "How to save WhatsApp chats"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "怎么存 WhatsApp 聊天"
-          }
-        }
-      }
-    },
     "恢复": {
       "extractionState": "manual",
       "localizations": {
@@ -6569,6 +6552,244 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$lld messages · %2$lld exports joined"
+          }
+        }
+      }
+    },
+    "怎么存聊天": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How to save chats"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "怎么存聊天"
+          }
+        }
+      }
+    },
+    "聊天 app": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chat app"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聊天 app"
+          }
+        }
+      }
+    },
+    "微信": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WeChat"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "微信"
+          }
+        }
+      }
+    },
+    "把 LINE 聊天存到 SSD": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save LINE chats to the SSD"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把 LINE 聊天存到 SSD"
+          }
+        }
+      }
+    },
+    "在 LINE 打开要存的聊天，点右上角的选单，再点「设置」。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In LINE, open the chat, tap the menu at the top right, then Settings."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 LINE 打开要存的聊天，点右上角的选单，再点「设置」。"
+          }
+        }
+      }
+    },
+    "点「导出聊天记录」。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Export chat history."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点「导出聊天记录」。"
+          }
+        }
+      }
+    },
+    "存好后可以在这里看和搜索。同一个聊天再导出一次，新讯息会接上去，重复的只显示一次。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Then read and search it here. Export the same chat again later and the new messages are added; repeats show only once."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "存好后可以在这里看和搜索。同一个聊天再导出一次，新讯息会接上去，重复的只显示一次。"
+          }
+        }
+      }
+    },
+    "限制：LINE 只导出文字，一次一个聊天。照片、贴图和语音只会显示「[照片]」这类字；要留照片，先在 LINE 里存到手机相簿，再用 CopyCat 备份相簿。这份文字也不能放回 LINE 里恢复。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limits: LINE exports text only, one chat at a time. Photos, stickers and voice messages appear as words like “[Photo]”. To keep photos, save them from LINE to your photo library first, then back up the library with CopyCat. The text can't be restored into LINE."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "限制：LINE 只导出文字，一次一个聊天。照片、贴图和语音只会显示「[照片]」这类字；要留照片，先在 LINE 里存到手机相簿，再用 CopyCat 备份相簿。这份文字也不能放回 LINE 里恢复。"
+          }
+        }
+      }
+    },
+    "用微信自己的备份存到 SSD": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use WeChat's own backup to the SSD"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用微信自己的备份存到 SSD"
+          }
+        }
+      }
+    },
+    "微信不让别的 app 读取聊天，所以 CopyCat 存不了，也打不开。但微信可以自己备份到同一个 SSD：": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WeChat doesn't let other apps read its chats, so CopyCat can't save or open them. But WeChat can back up to this same SSD by itself:"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "微信不让别的 app 读取聊天，所以 CopyCat 存不了，也打不开。但微信可以自己备份到同一个 SSD："
+          }
+        }
+      }
+    },
+    "把 SSD 插上 iPhone，打开微信：我 → 设置 → 通用 → 聊天记录迁移与备份 → 备份与恢复。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plug the SSD into the iPhone and open WeChat: Me → Settings → General → the chat history migration and backup page → backup and restore."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把 SSD 插上 iPhone，打开微信：我 → 设置 → 通用 → 聊天记录迁移与备份 → 备份与恢复。"
+          }
+        }
+      }
+    },
+    "点「新增一个备份」，位置选这个 SSD。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a new backup and choose this SSD as the location."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点「新增一个备份」，位置选这个 SSD。"
+          }
+        }
+      }
+    },
+    "选要备份的聊天，开始备份。备份时微信要开着。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick the chats and start. Keep WeChat open while it backs up."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选要备份的聊天，开始备份。备份时微信要开着。"
+          }
+        }
+      }
+    },
+    "注意：不要删 SSD 上的「Documents/ChatBackup」，也不要删微信里的那条备份记录，少了一样就恢复不了。备份有加密，只能在微信里恢复。找不到这个选项，先更新微信；微信是分批开放的。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Careful: don't delete “Documents/ChatBackup” on the SSD or the backup's entry in WeChat; without either one it can't be restored. The backup is encrypted and can only be restored in WeChat. If you don't see the option, update WeChat first; it has been rolling out in stages."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "注意：不要删 SSD 上的「Documents/ChatBackup」，也不要删微信里的那条备份记录，少了一样就恢复不了。备份有加密，只能在微信里恢复。找不到这个选项，先更新微信；微信是分批开放的。"
           }
         }
       }

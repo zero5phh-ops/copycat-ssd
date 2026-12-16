@@ -1,8 +1,10 @@
 import Foundation
 
-/// One chat on the SSD: `<account>/WhatsApp/<name>/_chat.txt` plus its media.
+/// One chat on the SSD: `<account>/WhatsApp/<name>/_chat.txt` plus its media, or
+/// `<account>/LINE/<name>/_chat.txt`.
 struct WAChat: Identifiable, Hashable, Sendable {
     var id: String { folder.path }
+    let app: ChatApp
     let name: String
     let folder: URL
     let messages: [WAMessage]
@@ -44,13 +46,17 @@ final class WhatsAppStore: ObservableObject {
     }
 
     nonisolated static func scan(_ root: URL) -> [WAChat] {
+        ChatApp.allCases.flatMap { scan(root, $0) }.sorted { ($0.lastDate ?? .distantPast) > ($1.lastDate ?? .distantPast) }
+    }
+
+    nonisolated private static func scan(_ root: URL, _ app: ChatApp) -> [WAChat] {
         let fm = FileManager.default
-        let base = root.appendingPathComponent(WhatsAppArchive.kind, isDirectory: true)
+        let base = root.appendingPathComponent(app.rawValue, isDirectory: true)
         guard let folders = try? fm.contentsOfDirectory(at: base, includingPropertiesForKeys: [.isDirectoryKey], options: [.skipsHiddenFiles]) else { return [] }
         var out: [WAChat] = []
         for folder in folders {
             let chatFile = folder.appendingPathComponent(WhatsAppArchive.chatFile)
-            guard let chat = WhatsAppMerge.load(folder) else { continue }
+            guard let chat = WhatsAppMerge.load(folder, app: app) else { continue }
             let messages = chat.messages
             let files = (try? fm.contentsOfDirectory(atPath: folder.path)) ?? []
             var media = files.filter { !$0.hasPrefix(".") && $0 != WhatsAppArchive.chatFile && $0 != WhatsAppArchive.earlierFolder && !$0.hasSuffix(".part") }.count
@@ -59,9 +65,9 @@ final class WhatsAppStore: ObservableObject {
                 media = Set(messages.compactMap(\.attachment)).intersection(files).count
             }
             let exported = try? chatFile.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
-            out.append(WAChat(name: folder.lastPathComponent, folder: folder, messages: messages, exported: exported, mediaCount: media, exports: chat.exports))
+            out.append(WAChat(app: app, name: folder.lastPathComponent, folder: folder, messages: messages, exported: exported, mediaCount: media, exports: chat.exports))
         }
-        return out.sorted { ($0.lastDate ?? .distantPast) > ($1.lastDate ?? .distantPast) }
+        return out
     }
 
     /// Every message whose text, sender or attachment name contains `query` (case and accents ignored).

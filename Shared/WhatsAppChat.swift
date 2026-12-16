@@ -1,6 +1,6 @@
 import Foundation
 
-/// One message of a WhatsApp "Export Chat" text file.
+/// One message of a chat export: WhatsApp's "Export Chat" or LINE's "Export chat history".
 struct WAMessage: Identifiable, Hashable, Sendable {
     let id: Int              // position in the chat
     let date: Date?
@@ -115,11 +115,12 @@ enum WhatsAppParser {
 /// the older `_chat.txt` is kept in "Earlier exports/" (the app shows them joined, see
 /// WhatsAppMerge). Nothing is ever deleted.
 enum WhatsAppArchive {
-    static let kind = "WhatsApp"
+    static let kind = ChatApp.whatsApp.rawValue
     static let chatFile = "_chat.txt"
     static let earlierFolder = "Earlier exports"
 
     struct Staged {
+        var app = ChatApp.whatsApp
         let name: String
         let folder: URL
         let messages: Int

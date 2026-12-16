@@ -42,7 +42,7 @@ enum SharedInbox {
                 for item in (try? fm.contentsOfDirectory(at: kind, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])) ?? [] {
                     if item.pathExtension == "part" { continue }
                     // A big export waits here as its .zip: copy it like a file; the WhatsApp tab unpacks it.
-                    if kind.lastPathComponent == WhatsAppArchive.kind, item.pathExtension.lowercased() != "zip" {
+                    if ChatApp(rawValue: kind.lastPathComponent) != nil, item.pathExtension.lowercased() != "zip" {
                         // A chat folder: update the same chat on the SSD instead of making "<name> 2".
                         let dest = destDir.appendingPathComponent(item.lastPathComponent, isDirectory: true)
                         if (try? WhatsAppArchive.merge(item, into: dest)) != nil {
